@@ -136,9 +136,16 @@ dash.calc('networth', {
   }
 
   function drawPlan(months, ends, vals) {
-    const box = $('plan'); box.querySelectorAll('svg').forEach((s) => s.remove());
+    window.financePlanRedraw = () => drawPlan(months, ends, vals);
+    const box = $('plan'), pace = $('plan-pace'); box.querySelectorAll('svg').forEach((s) => s.remove()); pace.replaceChildren();
     const rows = months.map((r, i) => ({ r, i, v: vals[String(r.month).slice(0, 7)], a: ends[i] })).filter((o) => o.v != null);
-    box.hidden = !rows.length; if (!rows.length) return;
+    if (!rows.length || !box.clientWidth) return;
+    const ks = Object.keys(vals).sort(), step = (vals[ks[ks.length - 1]] - vals[ks[0]]) / Math.max(1, ks.length - 1);
+    const gap0 = rows[0].a - rows[0].v;
+    const l = document.createElement('span'); l.append('קצב: '); const lb = document.createElement('b'); lb.textContent = (step < 0 ? '⁦-' : '+') + ils(step) + (step < 0 ? '⁩' : '') + ' בחודש'; l.appendChild(lb);
+    const r = document.createElement('span'); const rb = document.createElement('b'); rb.className = gap0 < 0 ? 'km-neg' : 'km-ok';
+    rb.textContent = Math.abs(gap0) < 1 ? 'בדיוק לפי התוכנית' : (gap0 > 0 ? 'מקדים ב' : 'מאחר ב') + ils(gap0); r.appendChild(rb);
+    pace.append(l, r);
     const W = Math.max(260, box.clientWidth), H = 84, m = { t: 6, r: 4, b: 18, l: 4 };
     const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('direction', 'ltr');
     const all = rows.flatMap((o) => [o.v, o.a]);

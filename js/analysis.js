@@ -134,8 +134,13 @@ function financeAnalysis(f) {
 /* Top of the finance page: card spending so far this cycle vs the usual pace by the same day
    (from the journal). Without a fresh card figure it shows the bank on the next 15th. */
 function financeRoom(f) {
-  var box = document.getElementById('room');
-  if (!box || !window.dash) return;
+  var box = document.getElementById('room'), head = document.getElementById('room-head');
+  if (!box || !head || !window.dash) return;
+  if (!box._tap) { box._tap = 1; box.addEventListener('click', function (e) {
+    if (e.target.closest('#plan')) return;
+    box.classList.toggle('open'); if (window.financePlanRedraw) window.financePlanRedraw();
+  }); }
+  var setCls = function (c) { box.classList.remove('ok', 'bad'); box.classList.add(c); };
   f = f || {};
   var nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   var ils = function (v) { return '₪' + nf.format(Math.abs(Math.round(v))); };
@@ -165,8 +170,8 @@ function financeRoom(f) {
     var fresh = cn > 0 && ca && ca >= cs && n;
     if (fresh) {
       var over = cn > typ * 1.05, max = Math.max(full, cn) || 1;
-      box.className = 'km-card km-room ' + (over ? 'bad' : 'ok');
-      box.innerHTML =
+      setCls(over ? 'bad' : 'ok');
+      head.innerHTML =
         '<div class="km-room-top"><span>אשראי עד היום</span><b>' + ils(cn) + '</b></div>' +
         '<div class="km-room-bar"><i style="width:' + Math.round(cn / max * 100) + '%"></i><u style="inset-inline-start:' + Math.round(typ / max * 100) + '%"></u></div>' +
         '<div class="km-room-sub">בדרך כלל עד היום ' + ils(typ) + '</div>';
@@ -179,8 +184,8 @@ function financeRoom(f) {
     var r = M[0], d = new Date(String(r.month).slice(0, 10) + 'T00:00:00Z');
     var room = r.bal_normal + T - (X && (!p.extra_month || p.extra_month === r.month) ? X : 0), limit = Number(I.limit) || -5000;
     var span = room - limit;
-    box.className = 'km-card km-room ' + (room < 0 ? 'bad' : 'ok');
-    box.innerHTML =
+    setCls(room < 0 ? 'bad' : 'ok');
+    head.innerHTML =
       '<div class="km-room-top"><span>בנק ב' + d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '</span><b>' + (room < 0 ? '-' : '') + ils(room) + '</b></div>' +
       '<div class="km-room-bar"><i style="width:' + (span > 0 ? Math.round(Math.max(0, room) / span * 100) : 0) + '%"></i></div>';
     box.hidden = false;
