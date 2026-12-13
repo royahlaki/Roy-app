@@ -111,6 +111,7 @@ body[data-tab=finance] .km-seg button.on{color:#0E7490!important}
 
   <section class="km-card km-yr-card" id="year">
     <div class="km-yr" id="yr"></div>
+    <div class="km-yr km-plan" id="plan" hidden></div>
     <div class="km-whatif" id="whatif">
       <label class="km-field"><span>הוספה לחשבון</span><span class="km-inp"><input id="w-transfer" type="text" inputmode="numeric" placeholder="0" aria-label="הוספה לחשבון"><i>₪</i></span></label>
       <label class="km-field"><span>הוצאה חריגה</span><span class="km-inp"><input id="w-vacation" type="text" inputmode="numeric" placeholder="0" aria-label="הוצאה חריגה"><i>₪</i></span></label>
@@ -295,6 +296,7 @@ body[data-tab=finance] .km-seg button.on{color:#0E7490!important}
 .km-add input, .km-add select { min-width: 0; border: 0; border-radius: 10px; background: var(--color-bg); color: var(--color-fg); font: inherit; font-size: 16px; padding: 8px 10px; outline: none; -webkit-appearance: none; appearance: none; }
 .km-add button { border: 0; border-radius: 10px; background: var(--color-ok); color: #fff; font: inherit; font-size: 14px; font-weight: 700; padding: 8px 12px; cursor: pointer; }
 .km-yr { position: relative; margin-top: 8px; }
+.km-plan { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(15,30,61,.06); }
 .km-low { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 2px 0 4px; }
 .km-low b { color: var(--color-fg); font-weight: 600; }
 .km-low.km-neg b, .km-low.km-neg { color: var(--km-red); }

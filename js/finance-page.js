@@ -92,7 +92,7 @@ dash.calc('networth', {
   };
 
 
-  function drawScenario(months, inputs) {
+  function drawScenario(months, inputs, expenses) {
     const p = inputs[0], prm = dash.params(), limit = Number(p.limit);
     const T = Number(prm.transfer) || 0, X = Number(prm.vacation) || 0;
     const sc = 'normal';
@@ -107,6 +107,68 @@ dash.calc('networth', {
     const xi = months.findIndex((r) => r.month === want);
     const ends = months.map((r, i) => r['bal_' + sc] + T - (X && i >= xi ? X : 0));
     drawYear(months.slice(0, 12), ends.slice(0, 12), limit, X ? xi : -1);
+    if (expenses) drawPlan(months.slice(0, 12), ends.slice(0, 12), getPlan(months, inputs, expenses));
+  }
+
+  // Frozen "by the book" plan: start from the 15th balance of the first month, then each month
+  // normal salary minus the planned fixed expenses only. Saved once (synced) and never moves.
+  function getPlan(months, inputs, expenses) {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('roy-plan') || 'null'); } catch (e) {}
+    if (saved && saved.vals && Object.keys(saved.vals).length) return saved.vals;
+    const p = inputs[0], [y, m] = String(p.first_charge).split('-').map(Number), sn = Number(p.salary_normal);
+    const vals = {}; let b = months[0].bal_normal;
+    for (let i = 0; i < 13; i++) {
+      if (i > 0) {
+        let en = 0;
+        for (const e of expenses) {
+          const left = e.left_after_current === null || e.left_after_current === '' ? null : Number(e.left_after_current);
+          let s0 = 0;
+          if (e.starts) { const [sy, sm] = String(e.starts).split('-').map(Number); s0 = (sy - y) * 12 + (sm - m); }
+          if (i >= s0 && (left === null || i <= s0 + left)) en += Number(e.amount);
+        }
+        b += sn - en;
+      }
+      vals[new Date(Date.UTC(y, m - 1 + i, 15)).toISOString().slice(0, 7)] = Math.round(b);
+    }
+    try { localStorage.setItem('roy-plan', JSON.stringify({ made: new Date().toISOString().slice(0, 10), vals })); } catch (e) {}
+    return vals;
+  }
+
+  function drawPlan(months, ends, vals) {
+    const box = $('plan'); box.querySelectorAll('svg').forEach((s) => s.remove());
+    const rows = months.map((r, i) => ({ r, i, v: vals[String(r.month).slice(0, 7)], a: ends[i] })).filter((o) => o.v != null);
+    box.hidden = !rows.length; if (!rows.length) return;
+    const W = Math.max(260, box.clientWidth), H = 84, m = { t: 6, r: 4, b: 18, l: 4 };
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('direction', 'ltr');
+    const all = rows.flatMap((o) => [o.v, o.a]);
+    const y = d3.scaleLinear([Math.min(0, ...all), Math.max(1, ...all)], [H - m.b, m.t]).nice();
+    const x = d3.scaleBand(d3.range(months.length), [m.l, W - m.r]).paddingInner(0.28);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (o) => x(o.i)).attr('width', x.bandwidth())
+      .attr('y', (o) => Math.min(y(o.v), y(0))).attr('height', (o) => Math.max(1.5, Math.abs(y(o.v) - y(0))))
+      .attr('rx', 3).attr('fill', 'rgba(100,116,139,.20)');
+    svg.append('g').selectAll('line').data(rows).join('line')
+      .attr('x1', (o) => x(o.i) - 1).attr('x2', (o) => x(o.i) + x.bandwidth() + 1).attr('y1', (o) => y(o.a)).attr('y2', (o) => y(o.a))
+      .attr('stroke', (o) => (o.a >= o.v ? '#14B8A6' : 'var(--km-red)')).attr('stroke-width', 2).attr('stroke-linecap', 'round');
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', css('--cds-chart-axis'));
+    svg.append('g').selectAll('text').data(months).join('text').attr('x', (r, i) => x(i) + x.bandwidth() / 2).attr('y', H - 4).attr('text-anchor', 'middle')
+      .attr('fill', css('--color-fg-muted')).style('font-size', '9px').text((r) => mon(toDate(r.month)));
+    const t = tip(box);
+    svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'transparent').on('pointermove pointerdown', (ev) => {
+      const [px] = d3.pointer(ev, svg.node());
+      const sx = px * (W / svg.node().getBoundingClientRect().width || 1);
+      const i = Math.max(0, Math.min(months.length - 1, Math.floor((sx - m.l) / x.step())));
+      const o = rows.find((q) => q.i === i); if (!o) { t.style.display = 'none'; return; }
+      const d = toDate(o.r.month), gap = o.a - o.v;
+      fillTip(t, '15.' + (d.getUTCMonth() + 1) + '.' + String(d.getUTCFullYear()).slice(2), [
+        ['אמור להיות', bal(o.v), o.v < 0 ? 'km-neg' : ''],
+        ['בפועל', bal(o.a), o.a < 0 ? 'km-neg' : ''],
+        ['פער', (gap > 0 ? '+' : gap < 0 ? '⁦-' : '') + ils(gap) + (gap < 0 ? '⁩' : ''), gap < 0 ? 'km-neg' : 'km-ok']
+      ]);
+      const scale = box.clientWidth / W;
+      placeTip(box, t, (x(i) + x.bandwidth() / 2) * scale, Math.min(y(o.v), y(o.a), y(0)) * scale);
+    }).on('pointerleave', () => { t.style.display = 'none'; });
   }
 
   function drawYear(months, ends, limit, xi) {
@@ -550,7 +612,7 @@ dash.calc('networth', {
     const C = dash.data('cash');
     if (C.status === 'ok' && Array.isArray(C.data)) drawCash(C.data);
     if (ok(M) && ok(I)) {
-      drawScenario(M.data, I.data);
+      drawScenario(M.data, I.data, ok(E) ? E.data : null);
     }
   });
 })();
