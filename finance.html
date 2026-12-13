@@ -296,6 +296,8 @@ body[data-tab=finance] .km-seg button.on{color:#0E7490!important}
 .km-add button { border: 0; border-radius: 10px; background: var(--color-ok); color: #fff; font: inherit; font-size: 14px; font-weight: 700; padding: 8px 12px; cursor: pointer; }
 .km-yr { position: relative; margin-top: 8px; }
 .km-room { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.km-room, .km-yr, .km-yr * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.km-yr svg { touch-action: pan-y; }
 .km-room-top span::after { content: '›'; display: inline-block; margin-inline-start: 6px; transform: rotate(90deg); transition: transform .2s; opacity: .6; }
 .km-room.open .km-room-top span::after { transform: rotate(-90deg); }
 .km-plan, .km-plan-pace { display: none; }

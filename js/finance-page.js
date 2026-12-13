@@ -173,8 +173,13 @@ dash.calc('networth', {
         ['בפועל', bal(o.a), o.a < 0 ? 'km-neg' : ''],
         ['פער', (gap > 0 ? '+' : gap < 0 ? '⁦-' : '') + ils(gap) + (gap < 0 ? '⁩' : ''), gap < 0 ? 'km-neg' : 'km-ok']
       ]);
-      const scale = box.clientWidth / W;
-      placeTip(box, t, (x(i) + x.bandwidth() / 2) * scale, Math.min(y(o.v), y(o.a), y(0)) * scale);
+      // beside the bar, not on top of it, so the touched month stays visible
+      const scale = box.clientWidth / W, cx = (x(i) + x.bandwidth() / 2) * scale, bw = box.clientWidth;
+      t.style.display = 'block';
+      const tw = t.offsetWidth, gapPx = x.bandwidth() * scale / 2 + 8;
+      const left = cx > bw / 2 ? cx - gapPx - tw : cx + gapPx;
+      t.style.left = Math.max(0, Math.min(bw - tw, left)) + 'px';
+      t.style.top = '0px';
     }).on('pointerleave', () => { t.style.display = 'none'; });
   }
 
