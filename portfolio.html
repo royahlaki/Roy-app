@@ -628,6 +628,17 @@ body{position:relative}
 .pf .wst-leg.tg span:first-child{border-inline-start:0}
 .pf .wst-leg.tg b{font-size:15px}
 .pf .wst-leg.tg small{font-size:11px;color:#7E7A96}
+.pf .wst-leg.tg span{border-inline-start:0!important;gap:4px;padding:2px 10px}
+.pf .wst-leg.tg b{font-size:17px;font-weight:600;color:var(--g-fg)}
+.pf .wst-leg.tg small{font-size:12px;color:#8A86A3}
+.pf .wst-leg.tg i.tg-bar{position:relative;display:block!important;width:76px!important;height:4px!important;border-radius:4px!important;background:#EEEBF7!important;margin:3px 0 0!important;padding:0!important;border:0!important}
+.pf .wst-leg.tg i.tg-fill{position:absolute;top:0;bottom:0;inset-inline-start:0;display:block!important;height:4px!important;margin:0!important;border:0!important;border-radius:4px!important;background:#9A86E4!important}
+.pf .wst-leg.tg i.tg-tick{position:absolute;top:-2px;display:block!important;width:1.5px!important;height:8px!important;margin:0!important;border:0!important;border-radius:0!important;background:#C9C4DE!important}
+.pf .wst-leg.tg i.tg-tick.cap{background:#E0566A!important;opacity:.6}
+.pf .wst-leg.tg .tg-mid i.tg-fill{background:#E8A23A!important}
+.pf .wst-leg.tg .tg-hi i.tg-fill{background:#E0566A!important}
+.pf .tg-hi b{color:#C8475B!important}
+.pf .tg-cap{grid-column:1 / -1;text-align:center;font-size:11px;color:#A29EB8;margin-top:8px}
 .pf #meta-card{padding:12px 16px}
 .pf .mrow{display:grid;grid-template-columns:1fr 1fr}
 .pf .mi{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
@@ -708,7 +719,7 @@ html,body{background:#F6F8FD!important}
 <script src="js/core.js?v=15"></script>
 <script src="js/d3.min.js"></script>
 <script src="js/dash.js"></script>
-<script src="js/portfolio-page.js?v=34"></script>
+<script src="js/portfolio-page.js?v=35"></script>
 <script>
 /* never let the page sit sideways (iPhone can pan it after typing) */
 window.addEventListener('scroll', function () { if (window.scrollX) window.scrollTo(0, window.scrollY); }, { passive: true });

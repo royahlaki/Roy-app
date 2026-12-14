@@ -282,12 +282,23 @@ window.pfDraw = () => {
       const TGT = Object.fromEntries(BIG3.map(t => [t, STOCK_TGT]));
       wleg.className = 'wst-leg tg';
       if (G) G.forEach(g => { const sp = el('span'); sp.append(el('small', '', g.n), el('b', '', pct(g.w))); wleg.appendChild(sp); });
-      else Object.keys(TGT).forEach(tk => {
-        const d = W.data.find(x => x.ticker === tk); if (!d) return;
-        const sp = el('span'); sp.title = `${d.name}: ${pct(d.weight)} מהתיק, יעד ${TGT[tk]}%, עד ${STOCK_MAX}%`;
-        sp.append(el('small', '', d.name), el('b', d.weight > STOCK_MAX ? 't-red' : d.weight > TGT[tk] ? 't-amb' : 't-grn', pct(d.weight)), el('small', '', `יעד ${TGT[tk]}% · עד ${STOCK_MAX}%`));
-        wleg.appendChild(sp);
-      });
+      else {
+        // 14.12.2026: short name, the weight, a thin bar (scale 0 to 20%) with ticks at the 10% target and the 15% cap; one shared caption
+        const SC = 20;
+        Object.keys(TGT).forEach(tk => {
+          const d = W.data.find(x => x.ticker === tk); if (!d) return;
+          const lv = d.weight > STOCK_MAX ? 'hi' : d.weight > TGT[tk] ? 'mid' : 'ok';
+          const sp = el('span', 'tg-' + lv); sp.title = `${d.name}: ${pct(d.weight)} מהתיק, יעד ${TGT[tk]}%, עד ${STOCK_MAX}%`;
+          const bar = el('i', 'tg-bar'), fill = el('i', 'tg-fill');
+          fill.style.width = Math.min(100, d.weight / SC * 100) + '%';
+          const t1 = el('i', 'tg-tick'), t2 = el('i', 'tg-tick cap');
+          t1.style.insetInlineStart = (TGT[tk] / SC * 100) + '%'; t2.style.insetInlineStart = (STOCK_MAX / SC * 100) + '%';
+          bar.append(fill, t1, t2);
+          sp.append(el('small', '', String(d.name).split(' ')[0]), el('b', '', pct(d.weight)), bar);
+          wleg.appendChild(sp);
+        });
+        const cap = el('div', 'tg-cap', `יעד ${STOCK_TGT}% · תקרה ${STOCK_MAX}%`); wleg.appendChild(cap);
+      }
       arcs.forEach(d => {
         if (d.endAngle - d.startAngle < 0.2) return; // too thin for a logo; the name shows on tap
         const a = (d.startAngle + d.endAngle) / 2, x = R + mr * Math.sin(a), y = R - mr * Math.cos(a);
