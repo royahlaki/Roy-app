@@ -6,157 +6,70 @@
 <title>דף הבית</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--card:#FFFFFF;--line:#DCE8FB;--soft:#EEF4FD;--fg:#0F1E3D;--mut:#6A7FA3;--blu:#2563EB;--blu-bg:#EAF2FF}
+:root{--bg:#070A16;--card:rgba(22,27,52,.72);--line:rgba(255,255,255,.08);--sep:rgba(255,255,255,.07);--fill:rgba(255,255,255,.07);
+  --fg:#EEF2FF;--mut:#8A93B5;--mut2:#5F6890;--blu:#2DD4BF;--acc:linear-gradient(135deg,#22D3EE,#4ADE80);--r:22px;--gap:14px;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;color:var(--fg);font-family:Heebo,system-ui,sans-serif;padding-bottom:var(--nav-h,0px);min-height:100vh;
-  background:linear-gradient(180deg,#F2F7FF 0%,#EAF3FF 45%,#F3EEFF 100%);background-attachment:fixed}
-.hero{background:linear-gradient(155deg,#1E3A8A 0%,#2563EB 55%,#22D3EE 130%);color:#fff;text-align:center;
-  padding:calc(var(--top-h,0px) + 22px) 20px 54px;border-radius:0 0 28px 28px}
-.hero h1{margin:0;font-size:28px;font-weight:800;letter-spacing:.2px}
-.hero .dt{font-size:13px;color:rgba(255,255,255,.78);margin-top:4px}
-.wrap{max-width:900px;margin:0 auto;padding:0 16px 28px}
-h2{font-size:13px;font-weight:600;color:var(--mut);margin:24px 4px 10px}
-/* lists card */
-.lists{max-width:400px;margin:-34px auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px 8px;position:relative;box-shadow:0 10px 28px rgba(30,58,138,.12)}
-.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin-bottom:8px}
-.seg button{flex:1;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--mut);padding:6px 0;border-radius:999px;cursor:pointer}
-.seg button.on{background:#fff;color:var(--blu);box-shadow:0 1px 4px rgba(30,58,138,.12)}
-.seg b{font-weight:600;font-size:11px;background:var(--blu-bg);color:var(--blu);border-radius:999px;padding:0 6px;margin-inline-start:4px}
-.add{display:flex;gap:6px;margin-bottom:2px}
-.add input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;color:var(--fg)}
-.add button{font:inherit;font-size:20px;line-height:1;font-weight:500;border:0;border-radius:10px;width:36px;background:var(--blu);color:#fff;cursor:pointer}
-ul.tl{list-style:none;margin:0;padding:0}
-ul.tl li{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--soft)}
-ul.tl li:first-child{border-top:0}
-ul.tl input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--blu);cursor:pointer}
-ul.tl .tx{flex:1;font-size:14px;line-height:1.35;word-break:break-word}
-ul.tl li.done .tx{color:var(--mut);text-decoration:line-through}
-ul.tl .del{border:0;background:none;color:#A9B8D3;font-size:17px;line-height:1;cursor:pointer;padding:0 2px}
-.foot{display:flex;justify-content:center}
-.tg{font:inherit;font-size:12px;color:var(--mut);background:none;border:0;padding:4px 2px;cursor:pointer}
-.msg{font-size:13px;color:var(--mut);padding:8px 2px;text-align:center}
-/* tiles */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-a.t{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
-a.t:active{transform:scale(.98)}
-a.t:hover{border-color:var(--blu)}
-.t .ic{font-size:19px;line-height:1}
-.t .n{font-size:14px;font-weight:600}
-.feat a.t{background:var(--blu-bg);border-color:#C9DCFB}
-/* drive strip */
-.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 4px 6px;margin:0 -16px;padding-inline:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.strip::-webkit-scrollbar{display:none}
-.strip a{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;color:var(--fg);text-decoration:none;white-space:nowrap}
-.strip a::before{content:"📁";font-size:14px}
-.hh{display:flex;align-items:baseline;justify-content:space-between;margin:24px 4px 10px}
-.hh h2{margin:0}
-.hh .sys{font-size:13px;font-weight:600;color:var(--blu);text-decoration:none}
-.habits{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.hb{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.hb.on{background:var(--blu);border-color:var(--blu);color:#fff}
-.hb.on::after{content:"✓";font-weight:700}
-.strip.ru a::before{content:none}
-.strip.ru a span{font-size:15px}
-@media(min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
-
-/* ===== Apple polish (layer on top; structure unchanged) ===== */
-:root{--line:rgba(60,60,67,.10);--sep:rgba(60,60,67,.12);--fill:rgba(118,118,128,.10);--sh:0 1px 2px rgba(15,30,61,.04),0 6px 20px rgba(15,30,61,.06);--ease:cubic-bezier(.2,.8,.2,1)}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew",Heebo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
-  background:linear-gradient(180deg,#F4F8FF 0%,#F2F5FC 50%,#F5F3FC 100%)}
-.hero{background:linear-gradient(170deg,#2D5BD8 0%,#3B7BF0 55%,#5AA2F7 100%);padding-bottom:58px;border-radius:0 0 32px 32px}
-.hero h1{font-weight:700;letter-spacing:-.025em}
-.hero .dt{font-size:14px;color:rgba(255,255,255,.82);margin-top:6px;letter-spacing:0}
-h2,.hh h2{font-size:15px;font-weight:600;color:#3C4A66;letter-spacing:-.01em}
-.hh .sys{font-weight:500}
-/* lists card */
-.lists{border:0;border-radius:22px;padding:12px 14px 10px;box-shadow:0 2px 6px rgba(30,58,138,.05),0 14px 36px rgba(30,58,138,.12)}
-.seg{background:var(--fill);border-radius:10px;padding:2px;margin-bottom:10px}
-.seg button{border-radius:8px;padding:7px 0;transition:color .25s var(--ease),background .25s var(--ease),box-shadow .25s var(--ease)}
-.seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.06)}
-.add{gap:8px;margin-bottom:4px}
-.add input{border:0;background:var(--fill);border-radius:10px;padding:8px 12px;outline:none;transition:box-shadow .2s}
-.add input:focus{box-shadow:0 0 0 3px rgba(37,99,235,.22)}
-.add input::placeholder{color:#94A3B8}
-.add button{border-radius:10px;transition:transform .15s var(--ease),opacity .15s}
-.add button:active{transform:scale(.92);opacity:.85}
-ul.tl li{gap:12px;padding:10px 2px;border-top:.5px solid var(--sep)}
-ul.tl input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;border:1.5px solid #C3CBD9;border-radius:50%;position:relative;background:transparent;transition:background .2s var(--ease),border-color .2s var(--ease),transform .15s var(--ease)}
-ul.tl input[type=checkbox]:active{transform:scale(.88)}
-ul.tl input[type=checkbox]:checked{background:var(--blu);border-color:var(--blu)}
-ul.tl input[type=checkbox]:checked::after{content:"";position:absolute;left:6.5px;top:2.5px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);animation:pop .25s var(--ease)}
-@keyframes pop{from{opacity:0;transform:rotate(45deg) scale(.4)}to{opacity:1;transform:rotate(45deg) scale(1)}}
-ul.tl .tx{font-size:15px}
-ul.tl li.done .tx{text-decoration:none;color:#94A3B8}
-ul.tl .del{color:#C3CBD9;transition:color .2s}
-ul.tl .del:active{color:#FF3B30}
-.tg{color:var(--blu);font-weight:500}
-/* habits + strips */
-.hb,.strip a{border:0;box-shadow:var(--sh);transition:transform .15s var(--ease),background .25s var(--ease),color .25s var(--ease),box-shadow .25s var(--ease)}
-.hb:active,.strip a:active{transform:scale(.95)}
-.hb.on{box-shadow:0 4px 14px rgba(37,99,235,.28)}
-.strip{padding-top:4px;padding-bottom:12px}
-
-/* attention card: shown only when something needs action */
-.alerts{max-width:400px;margin:14px auto 0;background:var(--card);border-radius:18px;padding:10px 14px 4px;box-shadow:var(--sh)}
-.al-h{font-size:12px;font-weight:600;color:#FF9500;letter-spacing:.02em;margin-bottom:2px}
-ul.al{list-style:none;margin:0;padding:0}
-ul.al li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:.5px solid var(--sep);font-size:14px;line-height:1.4}
-ul.al li:first-child{border-top:0}
-ul.al .i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:#FF9500}
-ul.al li.red .i{background:#FF3B30}
-ul.al li.blu .i{background:var(--blu)}
-ul.al .x{flex:1}
-ul.al .w{flex:none;font-size:12px;color:var(--mut);margin-top:1px}
-ul.al li.more{justify-content:center;color:var(--blu);font-size:13px;font-weight:500;cursor:pointer}
-/* ===== Dark mode (follows the iPhone) ===== */
-@media(prefers-color-scheme:dark){
-  :root{--card:#1C1C1E;--fg:#F5F5F7;--mut:#98989D;--soft:#2C2C2E;--blu:#0A84FF;--blu-bg:rgba(10,132,255,.18);--sep:rgba(84,84,88,.45);--fill:rgba(118,118,128,.24);--sh:none}
-  body{background:#000}
-  .hero{background:linear-gradient(170deg,#16295E 0%,#1E3F96 60%,#2A5BC4 100%)}
-  h2,.hh h2{color:#C7C7CC}
-  .lists{box-shadow:none}
-  .seg button.on{background:#636366;color:#fff;box-shadow:none}
-  .seg button.on b{background:rgba(255,255,255,.22);color:#fff}
-  .add input{color:var(--fg)}
-  .add input::placeholder{color:#636366}
-  ul.tl input[type=checkbox]{border-color:#545458}
-  ul.tl li.done .tx{color:#636366}
-  ul.tl .del{color:#545458}
-  .hb.on{box-shadow:none}
-}
-
-/* ===== Theme v2: dark navy with teal and green, matches the app icon (same in light and dark mode) ===== */
-:root{--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.08);--soft:rgba(255,255,255,.06);--fg:#EEF2FF;--mut:#8A93B5;
-  --blu:#2DD4BF;--blu-bg:rgba(45,212,191,.16);--sep:rgba(255,255,255,.07);--fill:rgba(255,255,255,.07);
-  --acc:linear-gradient(135deg,#22D3EE,#4ADE80);--sh:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.35)}
-body{background:radial-gradient(120% 60% at 50% 0%,#1B2550 0%,rgba(11,15,30,0) 60%),radial-gradient(90% 50% at 100% 100%,rgba(34,211,238,.10) 0%,rgba(0,0,0,0) 60%),#070A16;background-attachment:fixed;color:var(--fg)}
-.hero{position:relative;overflow:hidden;background:linear-gradient(165deg,#1B1F3B 0%,#0E1330 100%);border-radius:0 0 32px 32px;padding-bottom:62px}
-.hero::before{content:"";position:absolute;inset:auto -20% -70% -20%;height:180%;background:radial-gradient(50% 40% at 50% 60%,rgba(74,222,128,.5),rgba(34,211,238,.25) 45%,transparent 70%);pointer-events:none}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(74,222,128,.5),rgba(34,211,238,.5),transparent)}
-.hero h1,.hero .dt{position:relative}
-.hero h1{font-size:30px;background:linear-gradient(90deg,#FFFFFF,#BFF7E4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .dt{color:#9AA6CC}
-h2,.hh h2{color:#AEB7D6}
-.lists,.alerts{background:rgba(22,27,52,.72);border:1px solid var(--line);box-shadow:var(--sh);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
-.seg{background:var(--fill)}
-.seg button{color:var(--mut)}
+html,body{overflow-x:hidden}
+body{margin:0;color:var(--fg);min-height:100vh;padding-bottom:var(--nav-h,0px);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew",Heebo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+  background:radial-gradient(140% 50% at 50% 0%,#18224A 0%,rgba(7,10,22,0) 70%),var(--bg);background-attachment:fixed}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 32px}
+/* header */
+.hero{max-width:560px;margin:0 auto;padding:calc(var(--top-h,0px) + 28px) 20px 22px}
+.hero h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.15;background:linear-gradient(90deg,#FFFFFF,#BFF7E4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .dt{font-size:15px;color:var(--mut);margin-top:4px}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.3)}
+.lists{padding:12px 14px 8px}
+.alerts{margin-top:var(--gap);padding:12px 16px 4px}
+h2{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.02em;margin:28px 6px 10px}
+/* segmented control */
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--mut);padding:8px 0;border-radius:9px;cursor:pointer;transition:color .25s var(--ease),background .25s var(--ease)}
 .seg button.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
-.seg b,.seg button.on b{background:var(--acc);color:#05261A;font-weight:700}
-.add input{background:var(--fill);color:var(--fg)}
-.add input::placeholder{color:#5F6890}
+.seg b{font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:999px;background:var(--acc);color:#05261A}
+/* add row */
+.add{display:flex;gap:8px;margin-bottom:4px}
+.add input{flex:1;min-width:0;height:44px;font:inherit;font-size:16px;border:0;border-radius:12px;padding:0 14px;background:var(--fill);color:var(--fg);outline:none;transition:box-shadow .2s}
+.add input::placeholder{color:var(--mut2)}
 .add input:focus{box-shadow:0 0 0 3px rgba(45,212,191,.28)}
-.add button{background:var(--acc);color:#05261A;font-weight:700;box-shadow:0 4px 14px rgba(45,212,191,.35)}
-ul.tl input[type=checkbox]{border-color:#4A5378}
+.add button{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--acc);color:#05261A;font:inherit;font-size:22px;font-weight:700;line-height:1;cursor:pointer;transition:transform .15s var(--ease)}
+.add button:active{transform:scale(.92)}
+/* list rows */
+ul.tl{list-style:none;margin:0;padding:0}
+ul.tl li{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:.5px solid var(--sep)}
+ul.tl li:first-child{border-top:0}
+ul.tl input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin:0;flex:none;border:1.5px solid #4A5378;border-radius:50%;position:relative;cursor:pointer;transition:background .2s var(--ease),border-color .2s var(--ease)}
 ul.tl input[type=checkbox]:checked{background:var(--acc);border-color:transparent}
-ul.tl li.done .tx{color:#5F6890}
-ul.tl .del{color:#4A5378}
-.al-h{color:#FBBF24}
-ul.al .i{background:#FBBF24;box-shadow:0 0 8px rgba(251,191,36,.6)}
+ul.tl input[type=checkbox]:checked::after{content:"";position:absolute;left:6.5px;top:2.5px;width:5px;height:10px;border:solid #05261A;border-width:0 2px 2px 0;transform:rotate(45deg)}
+ul.tl .tx{flex:1;font-size:15px;line-height:1.35;word-break:break-word}
+ul.tl li.done .tx{color:var(--mut2)}
+ul.tl .del{border:0;background:none;color:#4A5378;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+ul.tl .del:active{color:#F87171}
+.msg{font-size:14px;color:var(--mut);padding:14px 2px 6px;text-align:center}
+.foot{display:flex;justify-content:center}
+.tg{font:inherit;font-size:14px;font-weight:500;color:var(--blu);background:none;border:0;padding:6px 8px 8px;cursor:pointer}
+/* attention */
+.al-h{font-size:13px;font-weight:600;color:#FBBF24;letter-spacing:.02em;margin-bottom:2px}
+ul.al{list-style:none;margin:0;padding:0}
+ul.al li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:.5px solid var(--sep);font-size:14px;line-height:1.45}
+ul.al li:first-child{border-top:0}
+ul.al .i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:#FBBF24;box-shadow:0 0 8px rgba(251,191,36,.6)}
 ul.al li.red .i{background:#F87171;box-shadow:0 0 8px rgba(248,113,113,.6)}
 ul.al li.blu .i{background:#22D3EE;box-shadow:0 0 8px rgba(34,211,238,.6)}
-.strip a{background:rgba(22,27,52,.72);border:1px solid var(--line);color:var(--fg);box-shadow:none}
-.strip a:active{background:rgba(45,212,191,.16)}
+ul.al .x{flex:1}
+ul.al .w{flex:none;font-size:12px;color:var(--mut);margin-top:2px}
+ul.al li.more{justify-content:center;color:var(--blu);font-size:13px;font-weight:500;cursor:pointer}
+/* app icon grid */
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;padding:16px 10px}
+.apps a{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-decoration:none;color:var(--fg)}
+.apps .ic{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;
+  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.08);transition:transform .15s var(--ease)}
+.apps a:active .ic{transform:scale(.92)}
+.apps .lb{max-width:100%;font-size:12px;font-weight:500;color:#C9D0EA;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apps .num{font-size:19px;font-weight:700;letter-spacing:-.02em;background:var(--acc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.apps .fold{background:linear-gradient(160deg,rgba(45,212,191,.16),rgba(34,211,238,.05));border-color:rgba(45,212,191,.18)}
 </style>
 </head>
 <body data-tab="home">
@@ -165,7 +78,7 @@ ul.al li.blu .i{background:#22D3EE;box-shadow:0 0 8px rgba(34,211,238,.6)}
   <div class="dt" data-today></div>
 </header>
 <div class="wrap">
-  <section class="lists">
+  <section class="lists card">
     <div class="seg" role="tablist">
       <button type="button" data-l="tasks" class="on">משימות<b id="c-tasks" hidden></b></button>
       <button type="button" data-l="shop">לקנות<b id="c-shop" hidden></b></button>
@@ -176,27 +89,27 @@ ul.al li.blu .i{background:#22D3EE;box-shadow:0 0 8px rgba(34,211,238,.6)}
     <div class="foot"><button class="tg" id="tg" hidden></button></div>
     <ul class="tl" id="closed" hidden></ul>
   </section>
-  <section class="alerts" id="alerts" hidden>
+  <section class="alerts card" id="alerts" hidden>
     <div class="al-h">שים לב</div>
     <ul class="al" id="al-list"></ul>
   </section>
   <h2>ReadUp</h2>
-  <div class="strip ru">
-    <a href="https://docs.google.com/document/d/1ENPRI8dql8X7vPu65kqR5UhF4Dbbo3kFHUxQIOFDys4/edit"><span>🗓️</span>תוכנית פרסום</a>
-    <a href="https://docs.google.com/document/d/1sSDmnB6Mv4_-geKEnmmQV7WMDuDV4vuwIJf-M_eAeo8/edit"><span>💡</span>בנק רעיונות</a>
-    <a href="https://docs.google.com/document/d/1Fzql9CLijZWUorQ_WayAHCCBUJSxB2oFvj3lGnR_mnc/edit"><span>🎯</span>אסטרטגיית תוכן</a>
-    <a href="https://docs.google.com/spreadsheets/d/1Mwvm65tJt4bWzLlWozP9hh6V1_2tiWkI7oegoHCsoXo/edit"><span>📊</span>001</a>
-    <a href="https://www.instagram.com/readup.il/"><span>📷</span>readup.il</a>
+  <div class="apps card">
+    <a href="https://docs.google.com/document/d/1ENPRI8dql8X7vPu65kqR5UhF4Dbbo3kFHUxQIOFDys4/edit"><span class="ic">🗓️</span><span class="lb">תוכנית פרסום</span></a>
+    <a href="https://docs.google.com/document/d/1sSDmnB6Mv4_-geKEnmmQV7WMDuDV4vuwIJf-M_eAeo8/edit"><span class="ic">💡</span><span class="lb">בנק רעיונות</span></a>
+    <a href="https://docs.google.com/document/d/1Fzql9CLijZWUorQ_WayAHCCBUJSxB2oFvj3lGnR_mnc/edit"><span class="ic">🎯</span><span class="lb">אסטרטגיה</span></a>
+    <a href="https://docs.google.com/spreadsheets/d/1Mwvm65tJt4bWzLlWozP9hh6V1_2tiWkI7oegoHCsoXo/edit"><span class="ic">📊</span><span class="lb">ניהול 001</span></a>
+    <a href="https://www.instagram.com/readup.il/"><span class="ic">📷</span><span class="lb">אינסטגרם</span></a>
   </div>
   <h2>Drive</h2>
-  <div class="strip">
-    <a class="t" href="https://drive.google.com/drive/folders/15-PyVghKjT-7YtKtQvz8ar-_ozIFmz_h">01 אישי</a>
-    <a class="t" href="https://drive.google.com/drive/folders/1gJ3Mo-M0gMtMUmwqBVJgadJH8uk0Fj_g">02 כספים</a>
-    <a class="t" href="https://drive.google.com/drive/folders/1LfxdysrF6AuntbBv6hXCbH_fxMASt7wp">03 השקעות</a>
-    <a class="t" href="https://drive.google.com/drive/folders/12uZK3gndZiBA9zPnk-o8kM9NPymwYv9I">04 ReadUp</a>
-    <a class="t" href="https://drive.google.com/drive/folders/1i7So_V29yMiJzexRyHGw6HDkXO6F05wu">05 לימודים</a>
-    <a class="t" href="https://drive.google.com/drive/folders/19LUIMwbuIBbdBRhIHwGvC47nqom4di_1">06 שיווק</a>
-    <a class="t" href="https://drive.google.com/drive/folders/16RkMin2mCPJ3xnP5W9EWGUcYknGN4M4Y">99 ארכיון</a>
+  <div class="apps card">
+    <a href="https://drive.google.com/drive/folders/15-PyVghKjT-7YtKtQvz8ar-_ozIFmz_h"><span class="ic fold"><span class="num">01</span></span><span class="lb">אישי</span></a>
+    <a href="https://drive.google.com/drive/folders/1gJ3Mo-M0gMtMUmwqBVJgadJH8uk0Fj_g"><span class="ic fold"><span class="num">02</span></span><span class="lb">כספים</span></a>
+    <a href="https://drive.google.com/drive/folders/1LfxdysrF6AuntbBv6hXCbH_fxMASt7wp"><span class="ic fold"><span class="num">03</span></span><span class="lb">השקעות</span></a>
+    <a href="https://drive.google.com/drive/folders/12uZK3gndZiBA9zPnk-o8kM9NPymwYv9I"><span class="ic fold"><span class="num">04</span></span><span class="lb">ReadUp</span></a>
+    <a href="https://drive.google.com/drive/folders/1i7So_V29yMiJzexRyHGw6HDkXO6F05wu"><span class="ic fold"><span class="num">05</span></span><span class="lb">לימודים</span></a>
+    <a href="https://drive.google.com/drive/folders/19LUIMwbuIBbdBRhIHwGvC47nqom4di_1"><span class="ic fold"><span class="num">06</span></span><span class="lb">שיווק</span></a>
+    <a href="https://drive.google.com/drive/folders/16RkMin2mCPJ3xnP5W9EWGUcYknGN4M4Y"><span class="ic fold"><span class="num">99</span></span><span class="lb">ארכיון</span></a>
   </div>
 </div>
 <script src="js/core.js?v=15"></script>
