@@ -5,9 +5,10 @@ const pct = v => d3.format('.1f')(v) + '%';
 const num = (v, f) => (v === null || v === undefined || v === '') ? '—' : d3.format(f)(v);
 const dmy = s => { const [y, m, d] = s.split('-'); return `${+d}/${+m}`; };
 const CFG = window.PF_CFG || {}; const TOP3 = CFG.top3 || []; const DEF = CFG.defense || []; const ISR = CFG.israel || [];
-const CONC_MAX = 23, DEF_MAX = 19;
-/* concentration rule (10.11.2026): the two largest of the top-3 group, combined target 23% */
-const concOf = hs => CFG.conc || TOP3.map(t => hs.find(h => h.ticker === t)).filter(Boolean).sort((a, b) => Number(b.value_ils) - Number(a.value_ils)).slice(0, 2).map(h => h.ticker);
+/* concentration rule (14.12.2026): target 10% for each of the top 3, let it run up to 15%, then trim back to 10%; all three together up to 35% */
+const BIG3 = TOP3.length ? TOP3 : ['ESLT', 'TASE', 'NXSN'];
+const CONC_MAX = 35, STOCK_MAX = 15, STOCK_TGT = 10;
+const concOf = hs => BIG3.filter(t => hs.some(h => h.ticker === t));
 /* Color carries meaning only: red = over a limit / high risk, amber = medium, green = fine, teal = cash and the app accent, slate = neutral. */
 const C = { red: '#E0566A', grn: '#1FAE7A', amb: '#E8A23A', blu: '#8E8CF2', gry: '#B9BFDC', fg: '#1B1F3A', mut: '#757B9C', line: 'rgba(27,31,58,.14)', soft: 'rgba(27,31,58,.05)', band: 'rgba(142,140,242,.10)' };
 /* company logos for the weights donut: a domain per holding (a "domain" field on the holding wins), or a short text badge */
@@ -44,13 +45,15 @@ dash.calc('summary', {
     const T = Number(account[0].total_ils), Cs = Number(account[0].cash_ils);
     const sum = ks => holdings.filter(h => ks.includes(h.ticker)).reduce((s, h) => s + Number(h.value_ils), 0);
     const r1 = v => Math.round(v * 10) / 10;
-    const top3 = sum(TOP3), def = sum(DEF), isr = sum(ISR);
+    const top3 = sum(BIG3), def = sum(DEF), isr = sum(ISR);
     const ai = holdings.filter(h => h.sector === 'תשתיות AI').reduce((s, h) => s + Number(h.value_ils), 0);
     const top3_pct = r1(top3 / T * 100), excess = Math.round(top3 - 0.30 * T);
     return [{
       top3_pct, conc_pct: r1(sum(concOf(holdings)) / T * 100), defense_pct: r1(def / T * 100), israel_pct: r1(isr / T * 100),
       cash_pct: r1(Cs / T * 100), cash_gap_ils: Math.round(Cs - 0.25 * T), top3_excess_ils: excess,
       ai_pct: r1(ai / T * 100),
+      max_pct: r1(Math.max(0, ...holdings.filter(h => BIG3.includes(h.ticker)).map(h => Number(h.value_ils))) / T * 100),
+      max_name: (holdings.filter(h => BIG3.includes(h.ticker)).sort((a, b) => Number(b.value_ils) - Number(a.value_ils))[0] || {}).name || '',
       portfolio_beta: Math.round(holdings.filter(h => h.beta !== null).reduce((s, h) => s + Number(h.value_ils) * Number(h.beta), 0) / T * 100) / 100,
       sentence: `כדי לחזור לתקרת 30% צריך להוריד כ-${Math.round(excess / 1000)} אלף ₪ מ-3 הגדולות.`
     }];
@@ -209,7 +212,7 @@ window.pfDraw = () => {
   if (S.status === 'ok') {
     const kc = document.getElementById('kpi-conc'), kd = document.getElementById('kpi-def');
     if (kc) kc.className = 'v ' + (S.data[0].conc_pct > CONC_MAX ? 't-red' : 't-grn');
-    if (kd) kd.className = 'v ' + (S.data[0].defense_pct > DEF_MAX ? 't-red' : 't-grn');
+    if (kd) { kd.className = 'v ' + (S.data[0].max_pct > STOCK_MAX ? 't-red' : 't-grn'); const kl = document.getElementById('kpi-max-l'); if (kl && S.data[0].max_name) kl.textContent = S.data[0].max_name; }
   }
   {
     const sp = document.getElementById('stale-pill'), m = A.status === 'ok' ? String(A.data[0].as_of || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/) : null;
@@ -251,7 +254,7 @@ window.pfDraw = () => {
       const g = svg.append('g').attr('transform', `translate(${R},${R})`);
       const arcs = d3.pie().sort(null).value(d => d.w).padAngle(.014)(segs);
       const mid = el('div', 'wd-mid');
-      const showConc = () => { mid.innerHTML = ''; mid.append(el('b', over ? 't-red' : 't-grn', pct(concPct)), el('small', '', 'שתי הגדולות'), el('small', 'lim', `תקרה ${CONC_MAX}%`)); };
+      const showConc = () => { mid.innerHTML = ''; mid.append(el('b', over ? 't-red' : 't-grn', pct(concPct)), el('small', '', 'שלוש הגדולות'), el('small', 'lim', `תקרה ${CONC_MAX}%`)); };
       let sel = null;
       const paths = g.selectAll('path').data(arcs).join('path').attr('d', d3.arc().innerRadius(ir).outerRadius(R).cornerRadius(4)).attr('fill', d => d.data.c)
         .on('click', (ev, d) => {
@@ -260,13 +263,13 @@ window.pfDraw = () => {
           if (sel === null) showConc(); else { mid.innerHTML = ''; mid.append(el('b', '', pct(d.data.w)), el('small', '', d.data.n)); }
         });
       showConc(); wbar.appendChild(mid);
-      // per-stock target weight (10.11.2026); red when above target
-      const TGT = CFG.targets || { ESLT: 11, TASE: 12, NXSN: 8 };
+      // per-stock target (14.12.2026): 10%, may run to 15%; red above 15%, amber between 10% and 15%
+      const TGT = Object.fromEntries(BIG3.map(t => [t, STOCK_TGT]));
       wleg.className = 'wst-leg tg';
       Object.keys(TGT).forEach(tk => {
         const d = W.data.find(x => x.ticker === tk); if (!d) return;
-        const sp = el('span'); sp.title = `${d.name}: ${pct(d.weight)} מהתיק, יעד ${TGT[tk]}%`;
-        sp.append(el('small', '', d.name), el('b', d.weight > TGT[tk] ? 't-red' : 't-grn', pct(d.weight)), el('small', '', `יעד ${TGT[tk]}%`));
+        const sp = el('span'); sp.title = `${d.name}: ${pct(d.weight)} מהתיק, יעד ${TGT[tk]}%, עד ${STOCK_MAX}%`;
+        sp.append(el('small', '', d.name), el('b', d.weight > STOCK_MAX ? 't-red' : d.weight > TGT[tk] ? 't-amb' : 't-grn', pct(d.weight)), el('small', '', `יעד ${TGT[tk]}% · עד ${STOCK_MAX}%`));
         wleg.appendChild(sp);
       });
       arcs.forEach(d => {
@@ -725,7 +728,7 @@ window.pfDraw = () => { _pfDraw1(); drawResearch(); };
 
 /* ---------- journal page ---------- */
 const J_FEEL = ['רגוע', 'הקלה', 'חשש להחמיץ', 'פחד', 'התלהבות', 'פסימיות', 'לחץ'];
-const J_CAP = { ESLT: 11, TASE: 12, NXSN: 8 };
+const J_CAP = { ESLT: 15, TASE: 15, NXSN: 15 };
 const J_REVIEW0 = '2026-12-07';
 let jOpen = null, jEdit = null, jDecAll = false;
 const jt = v => (v === null || v === undefined) ? '' : String(v).trim();
@@ -754,8 +757,8 @@ const jCheck = f => {
   if (f.ticker && amt) out.push([w <= cap + 0.05 ? 'ok' : 'bad', `משקל אחרי העסקה ${jP(w.toFixed(1))} · תקרה ${jP(cap)}`]);
   else if (f.ticker && H) out.push(['inf', `משקל היום ${jP((Number(H.value_ils) / T * 100).toFixed(1))} · תקרה ${jP(cap)}`]);
   if (amt) { const c = (cash + (buy ? -amt : amt)) / T * 100; out.push([c >= 25 ? 'ok' : 'bad', `מזומן אחרי העסקה ${jP(c.toFixed(1))} · מינימום ${jP(25)}`]); }
-  if (!buy && H && Number(H.pnl_pct) <= -8) out.push(['ok', `ירידה של ${jP(Math.abs(Number(H.pnl_pct)).toFixed(1))} מהקנייה: יציאה לפי כלל העצירה`]);
-  if (buy) out.push(['inf', 'עצירה: יוצאים בירידה של 8% משער הקנייה']);
+  if (!buy && H && Number(H.pnl_pct) <= -8) out.push(['ok', `ירידה של ${jP(Math.abs(Number(H.pnl_pct)).toFixed(1))} מהקנייה: התראת 8%, לבדוק מה קרה ולרשום ביומן למה`]);
+  if (buy) out.push(['inf', 'התראה בירידה של 8% משער הקנייה: בודקים ומחליטים']);
   if (buy && f.feel.includes('חשש להחמיץ')) out.push(['bad', 'קנייה מתוך חשש להחמיץ. כדאי לחכות יום ולבדוק שוב']);
   if (buy && f.feel.includes('התלהבות')) out.push(['bad', 'התלהבות לפני קנייה: לבדוק שהמחקר במעבדה גמור']);
   return out;
@@ -926,7 +929,7 @@ dash.calc('scenario_status', {
   fn: (scenarios, summary, alerts8) => {
     const s = summary[0];
     return scenarios.map(r => ({ ...r, group: r.group || 'now',
-      active: r.check === 'cash_low' ? s.cash_pct < 25 : r.check === 'loss8' ? alerts8.length > 0 : r.check === 'top3' ? s.conc_pct > CONC_MAX : r.check === 'ai' ? s.ai_pct > 15 : null }));
+      active: r.check === 'cash_low' ? s.cash_pct < 25 : r.check === 'loss8' ? alerts8.length > 0 : r.check === 'top3' ? (s.conc_pct > CONC_MAX || s.max_pct > STOCK_MAX) : r.check === 'ai' ? s.ai_pct > 15 : null }));
   }
 });
 /* Rules card (20.11.2026): three groups. "now" is checked against the portfolio; "watch" is looked at, not acted on;
