@@ -282,7 +282,7 @@ body{position:relative}
 
 
 <section class="card" id="weights-card" style="padding:14px 18px">
-  <h2>משקל כל אחזקה</h2>
+  <div class="row"><h2 id="wt-title">משקל כל אחזקה</h2><div class="seg" id="wt-seg"><button type="button" data-m="hold" aria-pressed="true">אחזקות</button><button type="button" data-m="geo" aria-pressed="false">גאוגרפיה</button></div></div>
   <div class="wd">
     <div class="wst" id="wbars" data-source="weights">
       <div class="wst-bar" id="wst-bar"></div>
@@ -706,7 +706,7 @@ html,body{background:#F6F8FD!important}
 <script src="js/core.js?v=15"></script>
 <script src="js/d3.min.js"></script>
 <script src="js/dash.js"></script>
-<script src="js/portfolio-page.js?v=32"></script>
+<script src="js/portfolio-page.js?v=33"></script>
 <script>
 /* never let the page sit sideways (iPhone can pan it after typing) */
 window.addEventListener('scroll', function () { if (window.scrollX) window.scrollTo(0, window.scrollY); }, { passive: true });

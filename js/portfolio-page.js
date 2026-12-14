@@ -241,6 +241,13 @@ window.pfDraw = () => {
     // Red only for the concentration pair when it is over its limit; the rest soft neutral; cash in soft violet.
     const wbar = document.getElementById('wst-bar'), wleg = document.getElementById('wst-leg');
     wbar.innerHTML = ''; wleg.innerHTML = '';
+    // 14.12.2026: toggle between holdings and geography (Israel / abroad / cash)
+    const geo = window.pfWMode === 'geo';
+    document.querySelectorAll('#wt-seg button').forEach(b => {
+      b.setAttribute('aria-pressed', String((b.dataset.m === 'geo') === geo));
+      if (!b._on) { b._on = 1; b.addEventListener('click', () => { window.pfWMode = b.dataset.m; window.pfDraw(); }); }
+    });
+    const wt = document.getElementById('wt-title'); if (wt) wt.textContent = geo ? 'התפלגות גאוגרפית' : 'משקל כל אחזקה';
     if (W.status === 'ok' && S.status === 'ok') {
       const CC = H.status === 'ok' ? concOf(H.data) : TOP3, HD = H.status === 'ok' ? H.data : [];
       const top = W.data.filter(d => CC.includes(d.ticker)), rest = W.data.filter(d => !CC.includes(d.ticker));
@@ -249,12 +256,20 @@ window.pfDraw = () => {
       const full = d => HD.find(h => h.ticker === d.ticker) || d;
       const segs = [...top.map((d, i) => ({ n: d.name, w: d.weight, c: HOT[i % 2], h: full(d) })), ...rest.map((d, i) => ({ n: d.name, w: d.weight, c: SOFT[i % SOFT.length], h: full(d) })),
         { n: 'מזומן', w: S.data[0].cash_pct, c: '#E9E4FA', cash: true }];
+      let G = null;
+      if (geo) {
+        const abroad = d => Number(full(d).value_usd) > 0;
+        const r1 = v => Math.round(v * 10) / 10;
+        const il = r1(W.data.filter(d => !abroad(d)).reduce((a, d) => a + d.weight, 0)), ab = r1(W.data.filter(abroad).reduce((a, d) => a + d.weight, 0));
+        G = [{ n: 'ישראל', w: il, c: '#9A86E4', txt: 'IL' }, { n: 'חו״ל', w: ab, c: '#C9CEE8', txt: '🌍' }, { n: 'מזומן', w: S.data[0].cash_pct, c: '#E9E4FA', cash: true }];
+        segs.splice(0, segs.length, ...G);
+      }
       const sz = 260, R = sz / 2, ir = R - 40, mr = (R + ir) / 2;
       const svg = d3.select(wbar).append('svg').attr('viewBox', `0 0 ${sz} ${sz}`).attr('class', 'wd-svg');
       const g = svg.append('g').attr('transform', `translate(${R},${R})`);
       const arcs = d3.pie().sort(null).value(d => d.w).padAngle(.014)(segs);
       const mid = el('div', 'wd-mid');
-      const showConc = () => { mid.innerHTML = ''; mid.append(el('b', over ? 't-red' : 't-grn', pct(concPct)), el('small', '', 'שלוש הגדולות'), el('small', 'lim', `תקרה ${CONC_MAX}%`)); };
+      const showConc = () => { if (G) { mid.innerHTML = ''; mid.append(el('b', '', pct(G[0].w)), el('small', '', 'בישראל')); return; } mid.innerHTML = ''; mid.append(el('b', over ? 't-red' : 't-grn', pct(concPct)), el('small', '', 'שלוש הגדולות'), el('small', 'lim', `תקרה ${CONC_MAX}%`)); };
       let sel = null;
       const paths = g.selectAll('path').data(arcs).join('path').attr('d', d3.arc().innerRadius(ir).outerRadius(R).cornerRadius(4)).attr('fill', d => d.data.c)
         .on('click', (ev, d) => {
@@ -266,7 +281,8 @@ window.pfDraw = () => {
       // per-stock target (14.12.2026): 10%, may run to 15%; red above 15%, amber between 10% and 15%
       const TGT = Object.fromEntries(BIG3.map(t => [t, STOCK_TGT]));
       wleg.className = 'wst-leg tg';
-      Object.keys(TGT).forEach(tk => {
+      if (G) G.forEach(g => { const sp = el('span'); sp.append(el('small', '', g.n), el('b', '', pct(g.w))); wleg.appendChild(sp); });
+      else Object.keys(TGT).forEach(tk => {
         const d = W.data.find(x => x.ticker === tk); if (!d) return;
         const sp = el('span'); sp.title = `${d.name}: ${pct(d.weight)} מהתיק, יעד ${TGT[tk]}%, עד ${STOCK_MAX}%`;
         sp.append(el('small', '', d.name), el('b', d.weight > STOCK_MAX ? 't-red' : d.weight > TGT[tk] ? 't-amb' : 't-grn', pct(d.weight)), el('small', '', `יעד ${TGT[tk]}% · עד ${STOCK_MAX}%`));
@@ -277,6 +293,7 @@ window.pfDraw = () => {
         const a = (d.startAngle + d.endAngle) / 2, x = R + mr * Math.sin(a), y = R - mr * Math.cos(a);
         const b = el('div', 'wd-lg'); b.style.left = (x / sz * 100) + '%'; b.style.top = (y / sz * 100) + '%';
         if (d.data.cash) b.textContent = '₪';
+        else if (d.data.txt) b.textContent = d.data.txt;
         else {
           const tv = tvOf(d.data.h), dom = logoOf(d.data.h);
           const badge = () => { b.innerHTML = ''; b.classList.remove('tv'); b.textContent = badgeOf(d.data.h); };
