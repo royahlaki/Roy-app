@@ -582,22 +582,24 @@ const drawThesis = () => {
     const done = rows.filter(r => r.status === 'בוצע').length;
     const nxt = rows.find(r => r.status !== 'בוצע');
     cnt.textContent = `${done}/${rows.length} בוצעו`; cnt.title = nxt ? 'הבאה: ' + nxt.window : '';
-    rows.forEach(r => {
-      const t = el('div', 'plt' + (r.status === 'בוצע' ? ' done' : ''));
-      const st = r.status === 'בוצע' ? ['grn', 'בוצע'] : String(r.status).includes('בוצע') ? ['blu', 'חלקי'] : ['gry', 'מתוכנן'];
-      const sumR = (Number(r.eslt) || 0) + (Number(r.tase) || 0) + (Number(r.nxsn) || 0);
-      t.title = `${r.window} · ${r.status}\nאלביט ${ils(Number(r.eslt) || 0)} · הבורסה ${ils(Number(r.tase) || 0)} · נקסט ויז'ן ${ils(Number(r.nxsn) || 0)}`;
-      t.append(el('span', 'w', String(r.window).replace(/\s*\(.*?\)/g, '').replace(/^עד /, '')), el('span', 'amt', ils(sumR)), el('span', 'pill ' + st[0], st[1]));
-      pls.appendChild(t);
-    });
     const HS = dash.data('holdings').data || [];
     const nm = tk => { const h = HS.find(x => x.ticker === tk); return h ? h.name : tk; };
+    // a ticker counts as done in a partial step when the status says "<name> בוצע"
+    const left = r => BIG3.filter(tk => Number(r[tk.toLowerCase()]) > 0 && !new RegExp(nm(tk).split(' ')[0] + '[^,.]*בוצע').test(String(r.status || '')));
+    rows.forEach(r => {
+      const isDone = r.status === 'בוצע';
+      const t = el('div', 'plt' + (isDone ? ' done' : ''));
+      const amt = (isDone ? BIG3 : left(r)).reduce((s, tk) => s + (Number(r[tk.toLowerCase()]) || 0), 0);
+      t.title = `${r.window} · ${r.status}\n` + BIG3.map(tk => `${nm(tk)} ${ils(Number(r[tk.toLowerCase()]) || 0)}`).join(' · ');
+      t.append(el('span', 'w', String(r.window).replace(/\s*\(.*?\)/g, '').replace(/^עד /, '')), el('span', 'amt', ils(amt)));
+      if (isDone) t.append(el('span', 'ok', '✓'));
+      pls.appendChild(t);
+    });
     each.innerHTML = '';
     if (nxt) {
-      const st = String(nxt.status || '');
-      const parts = TOP3.filter(tk => Number(nxt[tk.toLowerCase()]) > 0 && !(st.includes('בוצע') && st.split(',')[0].includes(nm(tk).split(' ')[0])));
+      const parts = left(nxt);
       const win = String(nxt.window).replace(/\s*\(.*?\)/g, '');
-      each.append(el('b', '', 'הפעולה הבאה: '), `מנה ${nxt.step}, ${win}: למכור ` + parts.map(tk => `${nm(tk)} ${ils(Number(nxt[tk.toLowerCase()]))}`).join(' ו') );
+      if (parts.length) each.append(el('b', '', 'הפעולה הבאה: '), `${win}, למכור ` + parts.map(tk => `${nm(tk)} ${ils(Number(nxt[tk.toLowerCase()]))}`).join(' ו'));
     }
   } else cnt.textContent = '—';
   const dl = document.getElementById('dlog'); if (dl) dl.innerHTML = '';

@@ -272,11 +272,6 @@ body{position:relative}
   <p class="sentence" id="alert8" data-source="alerts8">—</p>
 </section>
 
-<div class="kpis">
-  <div class="kpi" title="אלביט, הבורסה ונקסט ויז'ן יחד. תקרה 35%"><div class="v t-red" id="kpi-conc" data-source="summary" data-field="conc_pct" data-row="0">—</div><div class="l">3 הגדולות</div></div>
-  <div class="kpi" title="המניה הגדולה מבין השלוש. יעד 10%, עד 15%"><div class="v t-red" id="kpi-def" data-source="summary" data-field="max_pct" data-row="0">—</div><div class="l" id="kpi-max-l">הכי גדולה</div></div>
-  <div class="kpi" title="כולל ת&quot;א-125"><div class="v t-blu" data-source="summary" data-field="israel_pct" data-row="0">—</div><div class="l">ישראל</div></div>
-</div>
 
 <section class="card" id="plan-card">
   <div class="row"><h2>הורדת ריכוזיות</h2><span class="pill gry" id="plan-cnt" data-source="plan">—</span></div>
@@ -497,7 +492,7 @@ body{position:relative}
 @media (min-width:1200px){
   .pf #page-portfolio:not([hidden]){display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:stretch;
     grid-template-areas:
-      "total total total total total kpis kpis kpis kpis kpis kpis kpis"
+      "total total total total total total total total total total total total"
       "plan plan plan plan plan plan cash cash cash cash cash cash"
       "risk risk risk risk risk risk risk wts wts wts wts wts"
       "risk risk risk risk risk risk risk meta meta meta meta meta"
@@ -607,6 +602,8 @@ body{position:relative}
 .pf .kpis .kpi .l{font-size:12px;color:var(--g-mut)}
 .pf .plt{padding:8px 6px;gap:3px}
 .pf .plt .w{font-size:14px}
+.pf .plt .ok{font-size:12px;color:var(--grn-bar,#1FAE7A)}
+.pf .plt.done .amt{text-decoration:none;opacity:.7}
 .pf .plt .amt{font-size:12px;color:var(--g-mut)}
 .pf .dr{padding:8px 0}
 .pf .total{font-size:38px;font-weight:600;letter-spacing:-.5px}
@@ -709,7 +706,7 @@ html,body{background:#F6F8FD!important}
 <script src="js/core.js?v=15"></script>
 <script src="js/d3.min.js"></script>
 <script src="js/dash.js"></script>
-<script src="js/portfolio-page.js?v=31"></script>
+<script src="js/portfolio-page.js?v=32"></script>
 <script>
 /* never let the page sit sideways (iPhone can pan it after typing) */
 window.addEventListener('scroll', function () { if (window.scrollX) window.scrollTo(0, window.scrollY); }, { passive: true });
