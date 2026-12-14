@@ -274,7 +274,7 @@ body{position:relative}
 
 
 <section class="card" id="plan-card">
-  <div class="row"><h2>הורדת ריכוזיות</h2><span class="pill gry" id="plan-cnt" data-source="plan">—</span></div>
+  <h2>הורדת ריכוזיות</h2>
   <div class="pls" id="pls" data-source="plan"></div>
   <div class="pl-each" id="pl-each" data-source="plan"></div>
 </section>
@@ -616,8 +616,10 @@ body{position:relative}
 .pf h2{font-weight:600}
 .pf .big,.pf .big2,.pf .pg-big,.pf .tile .v,.pf .pnl-pct,.pf .pnl-ils,.pf .ctile .a,.pf .ct .a,.pf .dv .a,.pf .sq .pv,.pf .plt .w,.pf .stock .nm{font-weight:600}
 /* 20.11.2026: next action, holding targets, beta and dividend row */
-.pf #pl-each{margin-top:12px;padding:9px 12px;border-radius:10px;background:#F1ECFD;color:#48445F;font-size:13px;text-align:center;line-height:1.5}
-.pf #pl-each b{color:#7C5CD6;font-weight:600}
+.pf #pl-each{margin-top:10px;padding:0;background:none;color:var(--g-mut);font-size:12px;text-align:center;line-height:1.5}
+.pf #pl-each b{color:var(--g-fg);font-weight:600}
+.pf .plt.done{background:#EAF7F1!important;border-color:#BFE6D3!important}
+.pf .plt.done .w,.pf .plt.done .amt{color:#1F8A5F}
 .pf #pl-each:empty{display:none}
 .pf .wd .wst-leg.tg{display:grid!important;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;padding-top:12px;border-top:1px solid #F3F1F9}
 .pf .wd:has(.wst-leg.tg){flex-wrap:wrap}
@@ -706,7 +708,7 @@ html,body{background:#F6F8FD!important}
 <script src="js/core.js?v=15"></script>
 <script src="js/d3.min.js"></script>
 <script src="js/dash.js"></script>
-<script src="js/portfolio-page.js?v=33"></script>
+<script src="js/portfolio-page.js?v=34"></script>
 <script>
 /* never let the page sit sideways (iPhone can pan it after typing) */
 window.addEventListener('scroll', function () { if (window.scrollX) window.scrollTo(0, window.scrollY); }, { passive: true });

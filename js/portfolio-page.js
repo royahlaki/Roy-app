@@ -598,7 +598,10 @@ const drawThesis = () => {
     const rows = [...PLN.data].sort((a, b) => a.step - b.step);
     const done = rows.filter(r => r.status === 'בוצע').length;
     const nxt = rows.find(r => r.status !== 'בוצע');
-    cnt.textContent = `${done}/${rows.length} בוצעו`; cnt.title = nxt ? 'הבאה: ' + nxt.window : '';
+    if (cnt) cnt.textContent = '';
+    // tile label: just the month (14.12.2026)
+    const MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+    const monthOf = w => { w = String(w || ''); const n = MON.find(m => w.includes(m)); if (n) return n; const m = w.match(/\d{1,2}\.(\d{1,2})/); return m ? MON[+m[1] - 1] : w; };
     const HS = dash.data('holdings').data || [];
     const nm = tk => { const h = HS.find(x => x.ticker === tk); return h ? h.name : tk; };
     // a ticker counts as done in a partial step when the status says "<name> בוצע"
@@ -608,17 +611,16 @@ const drawThesis = () => {
       const t = el('div', 'plt' + (isDone ? ' done' : ''));
       const amt = (isDone ? BIG3 : left(r)).reduce((s, tk) => s + (Number(r[tk.toLowerCase()]) || 0), 0);
       t.title = `${r.window} · ${r.status}\n` + BIG3.map(tk => `${nm(tk)} ${ils(Number(r[tk.toLowerCase()]) || 0)}`).join(' · ');
-      t.append(el('span', 'w', String(r.window).replace(/\s*\(.*?\)/g, '').replace(/^עד /, '')), el('span', 'amt', ils(amt)));
-      if (isDone) t.append(el('span', 'ok', '✓'));
+      t.append(el('span', 'w', monthOf(r.window)), el('span', 'amt', ils(amt)));
       pls.appendChild(t);
     });
     each.innerHTML = '';
     if (nxt) {
       const parts = left(nxt);
       const win = String(nxt.window).replace(/\s*\(.*?\)/g, '');
-      if (parts.length) each.append(el('b', '', 'הפעולה הבאה: '), `${win}, למכור ` + parts.map(tk => `${nm(tk)} ${ils(Number(nxt[tk.toLowerCase()]))}`).join(' ו'));
+      if (parts.length) each.append(el('b', '', 'הבא: '), parts.map(tk => `${nm(tk).split(' ')[0]} ${ils(Number(nxt[tk.toLowerCase()]))}`).join(' · '));
     }
-  } else cnt.textContent = '—';
+  } else if (cnt) cnt.textContent = '—';
   const dl = document.getElementById('dlog'); if (dl) dl.innerHTML = '';
   if (dl && DC.status === 'ok') {
     const rows = [...DC.data].sort((a, b) => a.date < b.date ? 1 : -1);
