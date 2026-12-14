@@ -260,7 +260,6 @@ ul.al li.more{justify-content:center;color:var(--blu);font-size:13px;font-weight
       var pk = peaks[String(h.ticker).toUpperCase()], ack = labAck[String(h.ticker).toUpperCase()] || 0, pr = Number(h.price);
       if (pk && pr && Number(h.cost_ils) && pr <= pk.p * 0.75 && Number(h.value_ils) * pk.p / pr > Number(h.cost_ils) && ack < pk.p)
         items.push({ rank: 1, n: 0, go: 'h-' + h.ticker, text: h.name + ' ירדה ' + pct((1 - pr / pk.p) * 100) + '% מהשיא. לבדוק: תיקון או שינוי מגמה?' });
-      if (h.next_report_date) { var n = days(h.next_report_date); if (n >= 0 && n <= 3) items.push({ rank: 1, n: n, text: 'דוח רבעוני של ' + h.name + '. לא פותחים פוזיציה חדשה יום לפני.', w: when(n) }); }
     });
     if (total) {
       var cash = Number(acc.cash_ils) / total * 100;
