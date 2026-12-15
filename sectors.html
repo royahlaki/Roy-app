@@ -244,6 +244,22 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:11px}
 .row.hot{border:1px solid rgba(255,176,32,.75);box-shadow:0 0 0 1px rgba(255,176,32,.18),0 0 22px rgba(255,176,32,.14);
 }
 
+/* Each domain has its own color (--c): a colored title, and boxes with a tinted title strip, clear gaps and lighter tiles */
+.sec.dom{margin-top:44px}
+.sec.dom .sec-h{align-items:center;border-bottom:2px solid var(--c);padding-bottom:8px;margin-bottom:14px}
+.sec.dom .sec-h h2{color:var(--c);font-size:22px;line-height:1.2}
+.sec.dom .row,.sec.dom .row.hot{border:1px solid color-mix(in srgb,var(--c) 42%,#1a211d);box-shadow:none;background:#141a17;margin-bottom:16px;overflow:hidden}
+.sec.dom .lbl .num{color:var(--c)}
+.sec.dom .t{background:#2b3731}
+@media (max-width:640px){
+  .sec.dom .row{padding:0 10px 11px;gap:10px}
+  .sec.dom .lbl{margin:0 -10px;padding:8px 11px 9px;background:color-mix(in srgb,var(--c) 17%,#1a211d)}
+  .sec.dom .lbl h3{font-size:16px}
+  .sec.dom .lbl p{color:#b4c0b8}
+}
+@media (min-width:641px){.sec.dom .row,.sec.dom .row.hot{border-right:4px solid var(--c)}}
+.row.mrow{grid-template-columns:1fr}
+
 /* strongest verdict */
 .vd2.S{background:rgba(195,245,60,.14);border-color:var(--neon);box-shadow:0 0 18px rgba(195,245,60,.25)} .vd2.S b{color:var(--neon)}
 .lt.S{background:var(--neon);box-shadow:0 0 10px rgba(195,245,60,.9)} .lt.N{background:#5b6170} .vd2.N{background:rgba(140,150,170,.08);border-color:rgba(140,150,170,.4)} .vd2.N b{color:#c9d1e0}
@@ -311,7 +327,7 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:11px}
 const LAB = "https://claude.ai/artifact/UYAXtgDzYJbvNJLVkYaQsG";
 // tags: il = ישראלית, spec = ספקולטיבית, etf = קרן סל. "בתיק" comes from the encrypted data.
 const S = [
- {h:"תשתיות AI", en:"AI INFRASTRUCTURE", rows:[
+ {h:"תשתיות AI", en:"AI INFRASTRUCTURE", c:"#C3F53C", rows:[
   {t:"שבבי AI ומעבדים", p:"המוח של הדאטה סנטר. מרוויחים מכל דולר של השקעה ב-AI.", s:[
    ["NVDA","Nvidia","מובילת המעבדים הגרפיים לאימון והרצת AI, כולל תוכנה ורשתות."],
    ["AMD","AMD","מתחרה עיקרית ל-Nvidia במאיצי AI ומעבדי שרתים."],
@@ -380,7 +396,7 @@ const S = [
    ["SNOW","Snowflake","מחסני נתונים בענן."],
    ["DDOG","Datadog","ניטור מערכות ענן."]]}
  ]},
- {h:"אנרגיה", en:"ENERGY", rows:[
+ {h:"אנרגיה", en:"ENERGY", c:"#FFB020", rows:[
   {t:"גרעין ואורניום", hot:1, p:"חשמל נקי ויציב 24/7 לדאטה סנטרים.", s:[
    ["CEG","Constellation","מפעילת הכורים הגדולה בארה\"ב. חוזים עם ענקיות טק."],
    ["CCJ","Cameco","כריית אורניום ודלק גרעיני."],
@@ -401,7 +417,7 @@ const S = [
    ["COP","ConocoPhillips","הפקת נפט וגז."],
    ["NWMD","NewMed Energy","ישראלית. שותפה במאגר לווייתן.",["il"]]]}
  ]},
- {h:"ביטחון וחלל", en:"DEFENSE & SPACE", rows:[
+ {h:"ביטחון וחלל", en:"DEFENSE & SPACE", c:"#FF7A59", rows:[
   {t:"ביטחון", p:"תקציבי ביטחון עולים בעולם.", s:[
    ["ESLT","Elbit Systems","ישראלית. מערכות ביטחוניות, ייצוא לאירופה.",["il"]],
    ["NXSN","Nextvision","ישראלית. מצלמות מיוצבות לרחפנים.",["il"]],
@@ -420,7 +436,7 @@ const S = [
    ["PL","Planet Labs","צילום לוויין יומי של כדור הארץ.",["spec"]],
    ["IRDM","Iridium","תקשורת לוויינית ותיקה ורווחית."]]}
  ]},
- {h:"טכנולוגיה מתקדמת", en:"DEEP TECH", rows:[
+ {h:"טכנולוגיה מתקדמת", en:"DEEP TECH", c:"#B48CFF", rows:[
   {t:"סייבר", p:"הוצאה קבועה שלא נחתכת גם במיתון.", s:[
    ["CRWD","CrowdStrike","הגנה על מחשבים ושרתים בענן."],
    ["PANW","Palo Alto Networks","פלטפורמת אבטחה רחבה, רכשה את CyberArk."],
@@ -440,7 +456,7 @@ const S = [
    ["SYM","Symbotic","רובוטיקה למחסנים, לקוח עיקרי Walmart.",["spec"]],
    ["TER","Teradyne","רובוטים שיתופיים ובדיקת שבבים."]]}
  ]},
- {h:"פיננסים", en:"FINANCE", rows:[
+ {h:"פיננסים", en:"FINANCE", c:"#4DA3FF", rows:[
   {t:"בורסות ותשתיות שוק", p:"מרוויחות מכל עסקה. אוהבות תנודתיות.", s:[
    ["TASE","הבורסה לני\"ע","ישראלית. מחזורי מסחר שיא.",["il"]],
    ["ICE","Intercontinental Exchange","בעלת הבורסה של ניו יורק."],
@@ -460,7 +476,7 @@ const S = [
    ["NU","Nu Holdings","בנק דיגיטלי בברזיל ובאמריקה הלטינית."],
    ["ETOR","eToro","ישראלית. פלטפורמת מסחר חברתי.",["il","spec"]]]}
  ]},
- {h:"סחורות וקריפטו", en:"COMMODITIES & CRYPTO", rows:[
+ {h:"סחורות וקריפטו", en:"COMMODITIES & CRYPTO", c:"#F2D16B", rows:[
   {t:"זהב", p:"מקלט במשברים. גידור לסיכון בתיק.", s:[
    ["GLD","SPDR Gold","קרן סל שמחזיקה זהב פיזי.",["etf"]],
    ["NEM","Newmont","כורת הזהב הגדולה בעולם."],
@@ -476,7 +492,7 @@ const S = [
    ["CRCL","Circle","מנפיקת המטבע היציב USDC.",["spec"]],
    ["MSTR","Strategy","מחזיקה ביטקוין במינוף. תנודתית מאוד.",["spec"]]]}
  ]},
- {h:"בריאות", en:"HEALTHCARE", rows:[
+ {h:"בריאות", en:"HEALTHCARE", c:"#3DDCC0", rows:[
   {t:"פארמה והשמנה", p:"תרופות ההשמנה הן שוק של מאות מיליארדים.", s:[
    ["LLY","Eli Lilly","מובילת תרופות ההשמנה (Zepbound, Mounjaro)."],
    ["NVO","Novo Nordisk","Ozempic ו-Wegovy. בלחץ תחרותי."],
@@ -488,7 +504,7 @@ const S = [
    ["SYK","Stryker","שתלים אורתופדיים ורובוטיקה."],
    ["ABT","Abbott","מכשור, אבחון וחיישני סוכר."]]}
  ]},
- {h:"צריכה ותוכנה ישראלית", en:"CONSUMER & IL TECH", rows:[
+ {h:"צריכה ותוכנה ישראלית", en:"CONSUMER & IL TECH", c:"#F08BC8", rows:[
   {t:"מותגים וצריכה", p:"עסקים ש-AI לא מחליף. הגנתיים יחסית.", s:[
    ["NKE","Nike","מותג הספורט הגדול, בתהליך הבראה."],
    ["COST","Costco","רשת מועדוני קנייה, נאמנות לקוחות גבוהה."],
@@ -553,9 +569,8 @@ function mineHtml(){
   const items=mine.filter(st=>waiting(st)&&match(st,MINE_ROW));
   if(filter!=="all" && !items.length) return "";
   if(query && !items.length) return "";
-  return `<section class="sec mine"><div class="sec-h"><h2>על הכוונת</h2><span class="en">MY WATCHLIST</span></div>
-    <div class="row mrow"><div class="lbl"><h3>מניות שהוספת</h3><p>${items.length?"מחכות לכרטיס ולתיבה. העדכון רץ בשני ובחמישי בערב.":"כל מניה שתוסיף תקבל כרטיס ותעבור לתיבה שלה."}</p></div>
-    <div class="tiles">${items.map(tile).join("")}${filter==="all"&&!query?'<button class="t add" id="addst"><div class="tk">+</div><div class="nm">הוסף מניה</div></button>':""}</div></div></section>`;
+  return `<section class="sec mine"><div class="sec-h"><h2>על הכוונת</h2></div>
+    <div class="row mrow"><div class="tiles">${items.map(tile).join("")}${filter==="all"&&!query?'<button class="t add" id="addst"><div class="tk">+</div><div class="nm">הוסף מניה</div></button>':""}</div></div></section>`;
 }
 function render(){
   const app=document.getElementById("app"); let html=mineHtml(), n=0, any=!!html;
@@ -572,7 +587,7 @@ function render(){
           <p>${r.p}</p></div>
         <div class="tiles">${tilesHtml(items)}</div></div>`;
     });
-    if(rows) html+=`<section class="sec"><div class="sec-h"><h2>${sec.h}</h2><span class="en">${sec.en}</span></div>${rows}</section>`;
+    if(rows) html+=`<section class="sec dom" style="--c:${sec.c}"><div class="sec-h"><h2>${sec.h}</h2><span class="en">${sec.en}</span></div>${rows}</section>`;
   });
   app.innerHTML=any?html:`<div class="empty">${filter==="watch"?"עוד אין מניות במעקב. לחץ על מניה ותן לה סטטוס.":"לא נמצאו מניות."}</div>`;
 }
