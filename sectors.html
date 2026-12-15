@@ -87,7 +87,7 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:11px}
 @media (max-width:640px){
   h1{font-size:28px}
   .row{grid-template-columns:1fr;gap:6px}
-  .tiles{grid-template-columns:repeat(3,1fr)}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .t .tk{font-size:14px}
 }
 
@@ -220,12 +220,9 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:11px}
 .mkt{display:flex;background:var(--bg);border:1px solid var(--line2);border-radius:999px;padding:2px;margin-bottom:8px}
 .m{flex:1;background:none;border:0;color:var(--mut);font:700 13px Heebo;padding:5px 0;border-radius:999px;cursor:pointer}
 .m.on{background:var(--neon);color:#0a0d08}
-.t .tk .cur{font:600 10px Heebo;color:var(--mut);margin-right:4px;letter-spacing:0;vertical-align:1px}
-.t .tk .cur.lc{color:var(--il)}
 .tag.cur{color:var(--txt);border-color:var(--line2);direction:ltr}
 .d-my{color:var(--neon);font:800 11px/7px Heebo}
-.ilsep{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--il);font-size:10.5px;line-height:1;padding:2px 0}
-.ilsep::after{content:"";flex:1;border-top:1px solid rgba(77,163,255,.35)}
+.ilsep{grid-column:1/-1;border-top:1px solid rgba(77,163,255,.35);margin:3px 0}
 /* על הכוונת */
 .sec.mine .sec-h h2{color:var(--neon);text-shadow:0 0 14px rgba(195,245,60,.35)}
 .row.mrow{border-color:rgba(195,245,60,.45);background:linear-gradient(135deg,rgba(195,245,60,.10),rgba(61,220,192,.05)),var(--card);box-shadow:0 0 0 1px rgba(195,245,60,.12),0 0 24px rgba(195,245,60,.08)}
@@ -243,7 +240,7 @@ footer{margin-top:30px;text-align:center;color:var(--mut);font-size:11px}
 .lbl h3{white-space:normal;flex-wrap:wrap;row-gap:2px;line-height:1.3}
 .lbl h3 .badge{flex:none}
 .lbl p{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
-.t .nm{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+.t .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 .row.hot{border:1px solid rgba(255,176,32,.75);box-shadow:0 0 0 1px rgba(255,176,32,.18),0 0 22px rgba(255,176,32,.14);
 }
 
@@ -540,16 +537,17 @@ function match(st,row){
   return true;
 }
 
+/* Short names for the tile only, so every tile stays one line high. The card and the search use the full name. */
+const SHORT={TSEM:"Tower Semi",AMAT:"Applied Mat",AAOI:"Applied Opto",BWXT:"BWX Tech",NOC:"Northrop",ASTS:"AST Space",PANW:"Palo Alto",ROK:"Rockwell",ICE:"ICE NYSE",WPM:"Wheaton",FCX:"Freeport"};
 function tile(st){
   const tg=st[3]||[], own=isOwn(st), w=watch.get(st[0]), sc=w?SCLS[w.s]:"";
-  const cur=curOf(st[0]);
   const dots=(inMine(st[0])&&!waiting(st)?'<b class="d-my">+</b>':"")+(own?'<i class="d-own"></i>':"")+(tg.includes("il")?'<i class="d-il"></i>':"")+(tg.includes("spec")?'<i class="d-spec"></i>':"")+(w?`<i class="d-${sc}"></i>`:"");
-  return `<button class="t${own?" own":""}${w?" w "+sc:""}" data-k="${st[0]}"><div class="dots">${dots}</div><div class="tk">${cur?`<span class="cur${cur==="$"?"":" lc"}">${cur}</span>`:""}${st[0]}</div><div class="nm">${esc(st[1])}</div></button>`;
+  return `<button class="t${own?" own":""}${w?" w "+sc:""}" data-k="${st[0]}"><div class="dots">${dots}</div><div class="tk">${st[0]}</div><div class="nm">${esc(SHORT[st[0]]||st[1])}</div></button>`;
 }
 /* Israeli companies come last in each box, after a thin line */
 function tilesHtml(items){
   const il=items.filter(st=>(st[3]||[]).includes("il")), ab=items.filter(st=>!(st[3]||[]).includes("il"));
-  return ab.map(tile).join("")+(il.length&&ab.length?'<div class="ilsep"><span>ישראל</span></div>':"")+il.map(tile).join("");
+  return ab.map(tile).join("")+(il.length&&ab.length?'<div class="ilsep"></div>':"")+il.map(tile).join("");
 }
 function mineHtml(){
   const items=mine.filter(st=>waiting(st)&&match(st,MINE_ROW));
