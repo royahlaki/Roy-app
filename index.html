@@ -21,30 +21,43 @@ html,body{margin:0;height:var(--app-h,100%);background:#0b0f1e;color:#EEF2FF;fon
 #frames{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%)}
 #frames iframe{position:absolute;inset:0;width:1px;min-width:100%;max-width:100%;height:100%;border:0;display:block;background:transparent;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
 #frames iframe.on{opacity:1;visibility:visible;transition:opacity .28s ease,visibility 0s}
-nav{position:fixed;left:10px;right:10px;--gap:max(6px,calc(env(safe-area-inset-bottom) - 12px));top:calc(var(--app-h,100vh) - 52px - var(--gap));height:52px;
-  display:flex;border-radius:22px;z-index:3;overflow:hidden;
-  background:var(--nav-bg);border:1px solid var(--nav-line);box-shadow:0 8px 28px rgba(0,0,0,.18);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
-  transition:background-color .35s ease,border-color .35s ease}
-nav button{flex:1;min-width:0;border:0;background:none;color:var(--nav-fg);font:inherit;font-size:10px;white-space:nowrap;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:color .35s ease}
-nav button svg{width:21px;height:21px}
-nav button[aria-current=page]{color:var(--nav-on)}
-body{--nav-bg:rgba(255,255,255,.62);--nav-line:rgba(15,23,42,.08);--nav-fg:#64748B;--nav-on:#2563EB;transition:background-color .35s ease}
-body.t-home{background:#070A16;--nav-bg:rgba(22,27,52,.62);--nav-line:rgba(255,255,255,.10);--nav-fg:#8A93B5;--nav-on:#4ADE80}
-body.t-portfolio{background:#F6F8FD;--nav-bg:rgba(255,255,255,.72);--nav-line:rgba(15,23,42,.08);--nav-fg:#64748B;--nav-on:#6366F1}
-body.t-entry{background:#0a0e1a;--nav-bg:rgba(16,24,44,.55);--nav-line:rgba(255,255,255,.1);--nav-fg:#93a0c2;--nav-on:#ffd166}
-body.t-lab{background:#0d0a1c;--nav-bg:rgba(24,16,52,.5);--nav-line:rgba(255,255,255,.1);--nav-fg:#9a92c4;--nav-on:#C9A8FF}
-body.t-sectors{background:#0b0f0c;--nav-bg:rgba(20,34,16,.5);--nav-line:rgba(255,255,255,.1);--nav-fg:#93A198;--nav-on:#C3F53C}
-body.t-sectors,body.t-map{background:#0b0f0c;--nav-bg:rgba(20,34,16,.5);--nav-line:rgba(255,255,255,.1);--nav-fg:#93A198;--nav-on:#C3F53C}
-body.t-finance,body.t-journal{background:#EFFBF6;--nav-bg:rgba(232,250,243,.66);--nav-line:rgba(5,150,105,.16);--nav-fg:#5E8A7C;--nav-on:#059669}
-body.t-finance,body.t-journal{background:#F6F9FC;--nav-bg:rgba(255,255,255,.72);--nav-line:rgba(15,30,61,.08);--nav-fg:#64748B;--nav-on:#0E9488}
-/* Apple polish: softer glass tab bar */
+/* Bottom bar: a glass pill with a notch, and the home button floating in its center */
+nav{--bar:58px;--gap:max(8px,calc(env(safe-area-inset-bottom) - 12px));position:fixed;left:0;right:0;margin:0 auto;width:min(calc(100% - 24px),460px);
+  top:calc(var(--app-h,100vh) - var(--bar) - var(--gap));height:var(--bar);z-index:3;
+  display:grid;grid-template-columns:1fr 1fr 80px 1fr 1fr;padding:0 10px}
+#bar-glass{position:absolute;inset:0;border-radius:29px;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%)}
+#bar-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.16))}
+#bar-line path{fill:var(--nav-bg);stroke:var(--nav-line);stroke-width:1;transition:fill .35s ease,stroke .35s ease}
+nav button{position:relative;min-width:0;margin:6px 1px;padding:0;border:0;border-radius:20px;background:none;color:var(--nav-fg);font:inherit;font-size:10.5px;line-height:1.2;font-weight:500;letter-spacing:-.01em;white-space:nowrap;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:color .35s ease,transform .15s cubic-bezier(.2,.8,.2,1)}
+nav button svg{width:21px;height:21px;stroke-width:1.8}
+nav button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--nav-on);opacity:0;transform:scale(.7);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.9,.3,1.2)}
+nav button[aria-current=page]{color:var(--nav-on);font-weight:600}
+nav button[aria-current=page]::before{opacity:.13;transform:none}
+nav button:active{transform:scale(.92)}
+nav button:focus-visible{outline:2px solid var(--nav-on);outline-offset:1px}
+nav .home{justify-self:center;width:54px;height:54px;margin:-19px 0 0;border-radius:50%;color:var(--nav-on);background:var(--home-bg);
+  box-shadow:0 0 0 1px var(--nav-line),0 6px 16px rgba(0,0,0,.18);transition:color .35s ease,background-color .35s ease,box-shadow .35s ease,transform .15s cubic-bezier(.2,.8,.2,1)}
+nav .home svg{position:relative;width:24px;height:24px}
+nav .home[aria-current=page]{color:var(--home-ink)}
+nav .home[aria-current=page]::before{opacity:1}
+nav .home[aria-current=page]{box-shadow:0 6px 20px rgba(74,222,128,.38)}
+@media(prefers-reduced-motion:reduce){nav button,nav button::before{transition:none!important}}
+body{--nav-bg:rgba(255,255,255,.94);--nav-line:rgba(15,23,42,.08);--nav-fg:#64748B;--nav-on:#2563EB;transition:background-color .35s ease}
+body.t-home{background:#070A16;--nav-bg:rgba(22,27,52,.94);--nav-line:rgba(255,255,255,.10);--nav-fg:#8A93B5;--nav-on:#4ADE80}
+body.t-portfolio{background:#F6F8FD;--nav-bg:rgba(255,255,255,.94);--nav-line:rgba(15,23,42,.08);--nav-fg:#64748B;--nav-on:#6366F1}
+body.t-entry{background:#0a0e1a;--nav-bg:rgba(16,24,44,.94);--nav-line:rgba(255,255,255,.1);--nav-fg:#93a0c2;--nav-on:#ffd166}
+body.t-lab{background:#0d0a1c;--nav-bg:rgba(24,16,52,.94);--nav-line:rgba(255,255,255,.1);--nav-fg:#9a92c4;--nav-on:#C9A8FF}
+body.t-sectors{background:#0b0f0c;--nav-bg:rgba(20,34,16,.94);--nav-line:rgba(255,255,255,.1);--nav-fg:#93A198;--nav-on:#C3F53C}
+body.t-sectors,body.t-map{background:#0b0f0c;--nav-bg:rgba(20,34,16,.94);--nav-line:rgba(255,255,255,.1);--nav-fg:#93A198;--nav-on:#C3F53C}
+body.t-finance,body.t-journal{background:#EFFBF6;--nav-bg:rgba(232,250,243,.94);--nav-line:rgba(5,150,105,.16);--nav-fg:#5E8A7C;--nav-on:#059669}
+body.t-finance,body.t-journal{background:#F6F9FC;--nav-bg:rgba(255,255,255,.94);--nav-line:rgba(15,30,61,.08);--nav-fg:#64748B;--nav-on:#0E9488}
+body{--home-bg:#fff;--home-ink:#06210F}
+body.t-home{--home-bg:#161B34}
+body.t-lab,body.t-entry{--home-bg:#1E1638}
+body.t-sectors,body.t-map{--home-bg:#172416}
+/* Apple type */
 html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew",Heebo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-nav{border-radius:26px;border-width:.5px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.12);
-  -webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%)}
-nav button{font-weight:500;letter-spacing:-.01em;transition:color .35s ease,transform .15s cubic-bezier(.2,.8,.2,1)}
-nav button:active{transform:scale(.9)}
-nav button[aria-current=page]{font-weight:600}
 @media(prefers-color-scheme:dark){
 }
 #lock{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;
@@ -59,7 +72,7 @@ nav button[aria-current=page]{font-weight:600}
 #lock .err{color:#FF6B85;font-size:14px;min-height:1.4em}
 #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#8C97BA;font-size:14px;z-index:2}
 /* Manual refresh: pull down at the top of a page, or long press a tab */
-nav button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+nav,nav button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #ptr{position:fixed;left:50%;top:0;z-index:5;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:rgba(255,255,255,.92);
   box-shadow:0 4px 16px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;
   transform:translateY(-50px);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
@@ -81,11 +94,13 @@ nav button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div>
 
 <nav id="nav" hidden>
-  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>בית</button>
+  <div id="bar-glass"></div>
+  <svg id="bar-line" aria-hidden="true"><path/></svg>
   <button type="button" data-tab="portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>התיק שלי</button>
+  <button type="button" data-tab="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M16 15h2.5"/></svg>כספים</button>
+  <button type="button" data-tab="home" class="home" aria-label="בית"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
   <button type="button" data-tab="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>המעבדה</button>
   <button type="button" data-tab="sectors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>סקטורים</button>
-  <button type="button" data-tab="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M16 15h2.5"/></svg>כספים</button>
 </nav>
 
 <div id="lock" hidden>
@@ -114,7 +129,7 @@ nav button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
     go: function (tab, hash) { show(tab, hash || ''); }
   };
 
-  var NAV_H = 52;
+  var NAV_H = 58, NAV_RISE = 10; /* bar height, and extra room for the raised home button */
   /* Only the iPhone home-screen app needs the screen-height workaround; on a Mac (Dock app or browser) the window height is right */
   var standalone = navigator.standalone === true && navigator.maxTouchPoints > 0;
   function sizeApp() {
@@ -126,20 +141,28 @@ nav button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
     }
     document.documentElement.style.setProperty('--app-h', h + 'px');
   }
+  /* Draws the pill with the round notch under the home button, to the bar's real width */
+  function drawBar() {
+    var w = $('nav').offsetWidth, h = NAV_H, r = h / 2, c = w / 2; if (!w) return;
+    var d = 'M' + r + ' 0H' + (c - 47) + 'C' + (c - 37) + ' 0 ' + (c - 34) + ' 4 ' + (c - 33.9) + ' 10A34 34 0 0 0 ' + (c + 33.9) + ' 10C' + (c + 34) + ' 4 ' + (c + 37) + ' 0 ' + (c + 47) + ' 0H' + (w - r) +
+      'A' + r + ' ' + r + ' 0 0 1 ' + (w - r) + ' ' + h + 'H' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0Z';
+    $('bar-line').firstElementChild.setAttribute('d', d);
+    $('bar-glass').style.webkitClipPath = $('bar-glass').style.clipPath = 'path("' + d + '")';
+  }
   sizeApp();
-  window.addEventListener('orientationchange', function () { setTimeout(function () { sizeApp(); insets(); }, 300); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { sizeApp(); insets(); drawBar(); }, 300); });
   function insets(f) {
     var cs = getComputedStyle($('probe')), top = parseFloat(cs.paddingTop) || 0, bot = parseFloat(cs.paddingBottom) || 0;
-    var navBottom = Math.max(6, bot - 12), list = f ? [f] : TABS.map(function (t) { return frames[t]; }).filter(Boolean);
+    var navBottom = Math.max(8, bot - 12), list = f ? [f] : TABS.map(function (t) { return frames[t]; }).filter(Boolean);
     list.forEach(function (fr) {
       try {
         var de = fr.contentDocument && fr.contentDocument.documentElement; if (!de) return;
         de.style.setProperty('--top-h', top + 'px');
-        de.style.setProperty('--nav-h', (NAV_H + navBottom + 12) + 'px');
+        de.style.setProperty('--nav-h', (NAV_H + NAV_RISE + navBottom + 12) + 'px');
       } catch (e) {}
     });
   }
-  window.addEventListener('resize', function () { sizeApp(); insets(); });
+  window.addEventListener('resize', function () { sizeApp(); insets(); drawBar(); });
   /* Back after a long break (the iPhone keeps the app alive in the background): reload so data and pages are fresh */
   var hiddenAt = 0;
   document.addEventListener('visibilitychange', function () {
@@ -252,7 +275,7 @@ nav button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   function start(data) {
     dataP = Promise.resolve(data);
     if (data && data._live === false) { liveTag('מתחבר לנתונים חיים…', false); retryLive(data); }
-    $('lock').hidden = true; $('boot').hidden = true; $('nav').hidden = false;
+    $('lock').hidden = true; $('boot').hidden = true; $('nav').hidden = false; drawBar();
     var first = location.hash.slice(1);
     if (TABS.indexOf(first) === -1) { try { first = localStorage.getItem('roy-tab') || 'home'; } catch (e) { first = 'home'; } }
     show(first);
