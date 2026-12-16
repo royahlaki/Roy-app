@@ -47,10 +47,10 @@ dash.calc('months', {
 dash.calc('networth', {
   inputs: ['portfolio', 'inputs'],
   title: 'שווי נקי',
-  description: 'תיק, פנסיה ורכב (הערכה זהירה), פחות המינוס בבנק ויתרת הלוואת הרכב.',
+  description: 'תיק, פנסיה, רכב (הערכה זהירה), עו״ש ופיקדון, פחות יתרת הלוואת הרכב.',
   fn: (portfolio, inputs) => {
-    const t = Number(portfolio[0].total_ils), pen = Number(inputs[0].pension) || 0, car = Number(inputs[0].car_value) || 0, b = Number(inputs[0].bank_balance), l = Number(inputs[0].loan_principal);
-    return [{ portfolio: Math.round(t), pension: Math.round(pen), car: Math.round(car), bank: Math.round(b), loan: Math.round(l), net: Math.round(t + pen + car + Math.min(0, b) - l) }];
+    const t = Number(portfolio[0].total_ils), pen = Number(inputs[0].pension) || 0, car = Number(inputs[0].car_value) || 0, b = Number(inputs[0].bank_balance), l = Number(inputs[0].loan_principal), fund = Number(inputs[0].loan_fund) || 0;
+    return [{ portfolio: Math.round(t), pension: Math.round(pen), car: Math.round(car), bank: Math.round(b), fund: Math.round(fund), loan: Math.round(l), net: Math.round(t + pen + car + b + fund - l) }];
   }
 });
 

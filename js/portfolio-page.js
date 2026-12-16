@@ -73,17 +73,17 @@ dash.calc('fin_base', {
     const monthly = expenses.filter(e => (!e.starts || e.starts <= today) && (e.left_after_current === null || e.left_after_current === '' || Number(e.left_after_current) >= 0)).reduce((s, e) => s + Number(e.amount || 0), 0);
     return [{ loan_principal: Number(p.loan_principal) || 0, loan_left: loanRow.left_after_current === undefined || loanRow.left_after_current === null ? '—' : Number(loanRow.left_after_current) + 1,
       bank_now: Math.round(bankNow), bank_after: Math.round(after), after_date: lastExp, monthly: Math.round(monthly),
-      pension: Number(p.pension) || 0, car: Number(p.car_value) || 0 }];
+      pension: Number(p.pension) || 0, car: Number(p.car_value) || 0, fund: Number(p.loan_fund) || 0 }];
   }
 });
 
 dash.calc('networth', {
   title: 'שווי נקי',
-  description: 'תיק, פנסיה ורכב, פחות המינוס בבנק ויתרת הלוואת הרכב (כמו בעמוד הכספים).',
+  description: 'תיק, פנסיה, רכב, עו״ש ופיקדון, פחות יתרת הלוואת הרכב (כמו בעמוד הכספים).',
   inputs: ['account', 'fin_base'],
   fn: (account, fb) => {
     const p = Number(account[0].total_ils), f = fb[0];
-    return [{ net: Math.round(p + f.pension + f.car + Math.min(0, f.bank_now) - f.loan_principal) }];
+    return [{ net: Math.round(p + f.pension + f.car + f.bank_now + f.fund - f.loan_principal) }];
   }
 });
 
