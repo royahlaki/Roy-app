@@ -241,11 +241,15 @@ body[data-tab=finance] .km-seg button.on{color:#0E7490!important}
 .km-seg button { font: inherit; font-size: var(--cds-font-size-caption); border: 0; background: transparent; color: var(--color-fg-muted); padding: 4px 12px; border-radius: 999px; cursor: pointer; }
 .km-seg button.on { background: rgba(52,211,153,.18); color: var(--color-fg); box-shadow: 0 0 0 1px rgba(52,211,153,.45); }
 .km-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
-.km-goal { padding: 8px 0; border-top: 1px solid var(--color-border-line); }
-.km-goal:first-child { border-top: 0; }
-.km-goal-top { display: flex; justify-content: space-between; gap: 8px; font-size: var(--cds-font-size-body); }
-.km-goal-top b { font-weight: 400; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); align-self: flex-end; }
-.km-goal-sub { display: flex; justify-content: space-between; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 3px; }
+.km-goal { padding: 12px 0; }
+.km-goal:last-child { padding-bottom: 2px; }
+#goals .km-goal { border-top: 0; }
+.km-goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: var(--cds-font-size-body); white-space: nowrap; }
+.km-goal-top small { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.km-goal-top .n small { margin-inline-start: 8px; }
+.km-goal-top .v b { font-weight: 600; }
+.km-goal-top .v small { margin-left: 5px; }
+#goals .km-bar { margin-top: 9px; }
 .km-bar { height: 8px; border-radius: 4px; background: var(--color-border-line); margin-top: 6px; overflow: hidden; }
 .km-bar i { display: block; height: 100%; min-width: 0; background: var(--color-ok); border-radius: 4px; box-shadow: 0 0 10px rgba(52,211,153,.45); }
 .km-hist-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: var(--cds-gap-md); }
@@ -415,7 +419,7 @@ body[data-tab=finance] .km-seg button.on{color:#0E7490!important}
 <script src="js/core.js?v=15"></script>
 <script src="js/d3.min.js"></script>
 <script src="js/dash.js"></script>
-<script src="js/finance-page.js?v=15"></script>
+<script src="js/finance-page.js?v=16"></script>
 <script src="js/analysis.js?v=9"></script>
 <script>
 Roy.data().then(function (d) {

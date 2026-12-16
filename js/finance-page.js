@@ -468,48 +468,35 @@ dash.calc('networth', {
     });
   }
 
+  /* Goals: one line and one bar each. Name and target month on the right, reached / target on the left. */
   function drawGoals(months, expenses, inputs) {
     const box = $('goal-list'); box.replaceChildren();
     const p = inputs[0];
-    const add = (title, when, frac, sub) => {
-      const g = document.createElement('div'); g.className = 'km-goal';
-      const top = document.createElement('div'); top.className = 'km-goal-top';
-      const a = document.createElement('span'); a.textContent = title;
-      const b = document.createElement('b'); b.textContent = when;
-      top.append(a, b); g.appendChild(top);
-      const bar = document.createElement('div'); bar.className = 'km-bar';
-      const f = Math.max(0, Math.min(1, frac));
-      const fill = document.createElement('i'); fill.style.width = (f * 100).toFixed(1) + '%';
-      bar.appendChild(fill); g.appendChild(bar);
-      const s2 = document.createElement('div'); s2.className = 'km-goal-sub';
-      const l = document.createElement('span'); l.textContent = sub;
-      const r = document.createElement('span'); r.textContent = Math.round(f * 100) + '%';
-      s2.append(l, r); g.appendChild(s2);
-      box.appendChild(g);
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const add = (title, when, have, target) => {
+      const g = el('div', 'km-goal'), top = el('div', 'km-goal-top'), n = el('span', 'n', title), v = el('span', 'v');
+      if (when) n.appendChild(el('small', '', mon(when) + ' ' + String(when.getUTCFullYear()).slice(2)));
+      v.dir = 'ltr';
+      v.append(el('b', '', ils(have)), el('small', '', '/ ' + nf.format(Math.round(target))));
+      const bar = el('div', 'km-bar'), fill = el('i');
+      fill.style.width = (Math.max(0, Math.min(1, target ? have / target : 0)) * 100).toFixed(1) + '%';
+      bar.appendChild(fill); top.append(n, v); g.append(top, bar); box.appendChild(g);
     };
-    const bank = Number(p.bank_balance);
-    const od0 = Number(p.overdraft_start), od = Math.max(0, -bank);
-    const outN = months.find((r) => r.bal_normal >= 0);
-    add('יציאה מהמינוס', outN ? dmy(toDate(outN.month)) : '—', od0 ? 1 - od / od0 : 1, 'נשאר ' + ils(od) + ' מתוך ' + ils(od0));
-    const tgt = Number(p.cushion_target), saved = Number(p.cushion_saved) || 0, have = Math.max(0, bank) + saved;
-    const hit = months.find((r) => r.bal_normal + saved >= tgt);
-    add('כרית ביטחון', hit ? dmy(toDate(hit.month)) : 'אחרי ' + dmy(toDate(months[months.length - 1].month)), have / tgt, ils(have) + ' מתוך ' + ils(tgt));
+    add('כרית ביטחון', null, Math.max(0, Number(p.bank_balance)) + (Number(p.cushion_saved) || 0), Number(p.cushion_target));
     const loan = expenses.find((e) => /הלווא/.test(e.name));
-    if (loan) {
-      const left = Number(loan.left_after_current) + 1, l0 = Number(p.loan_start), l = Number(p.loan_principal);
-      add('סילוק הלוואה', dmy(addMonths(p.first_charge, left - 1)), l0 ? 1 - l / l0 : 0, 'נשאר ' + ils(l) + ' · נשארו ' + left + ' תשלומים');
-      if (p.loan_fund != null) {
-        const fund = Number(p.loan_fund) || 0, mon = Number(p.loan_fund_monthly) || 0, from = String(p.loan_fund_from || ''), amort = l / left;
-        let f = fund, when = null;
-        for (let m = 0; m < left; m++) {
-          const d = addMonths(p.first_charge, m), ym = String(d instanceof Date ? d.toISOString() : d).slice(0, 7);
-          if (from && ym >= from) f += mon;
-          if (ym === String(p.loan_fund_extra_month || '')) f += Number(p.loan_fund_extra) || 0;
-          if (f >= l - amort * (m + 1)) { when = d; break; }
-        }
-        add('פיקדון לסגירת ההלוואה', when ? dmy(when) : '—', l ? fund / l : 0, 'בפיקדון ' + ils(fund) + ' מתוך ' + ils(l));
-      }
+    if (!loan) return;
+    const left = Number(loan.left_after_current) + 1, l0 = Number(p.loan_start), l = Number(p.loan_principal);
+    add('הלוואת הרכב', addMonths(p.first_charge, left - 1), Math.max(0, l0 - l), l0);
+    if (p.loan_fund == null) return;
+    const fund = Number(p.loan_fund) || 0, per = Number(p.loan_fund_monthly) || 0, from = String(p.loan_fund_from || ''), amort = l / left;
+    let f = fund, when = null;
+    for (let m = 0; m < left; m++) {
+      const d = addMonths(p.first_charge, m), ym = d.toISOString().slice(0, 7);
+      if (from && ym >= from) f += per;
+      if (ym === String(p.loan_fund_extra_month || '')) f += Number(p.loan_fund_extra) || 0;
+      if (f >= l - amort * (m + 1)) { when = d; break; }
     }
+    add('פיקדון לסגירה', when, fund, l);
   }
 
   const kfmt = (v) => '₪' + Math.round(v / 1000) + 'K';
