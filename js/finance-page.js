@@ -468,16 +468,16 @@ dash.calc('networth', {
     });
   }
 
-  /* Goals: one line and one bar each. Name and target month on the right, reached / target on the left. */
+  /* Goals: one line and one bar each. Name and target month on the right, one amount on the left; the bar carries the progress. */
   function drawGoals(months, expenses, inputs) {
     const box = $('goal-list'); box.replaceChildren();
     const p = inputs[0];
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-    const add = (title, when, have, target) => {
+    const add = (title, when, have, target, shown = have) => {
       const g = el('div', 'km-goal'), top = el('div', 'km-goal-top'), n = el('span', 'n', title), v = el('span', 'v');
       if (when) n.appendChild(el('small', '', mon(when) + ' ' + String(when.getUTCFullYear()).slice(2)));
       v.dir = 'ltr';
-      v.append(el('b', '', ils(have)), el('small', '', '/ ' + nf.format(Math.round(target))));
+      v.append(el('b', '', ils(shown)));
       const bar = el('div', 'km-bar'), fill = el('i');
       fill.style.width = (Math.max(0, Math.min(1, target ? have / target : 0)) * 100).toFixed(1) + '%';
       bar.appendChild(fill); top.append(n, v); g.append(top, bar); box.appendChild(g);
@@ -486,7 +486,7 @@ dash.calc('networth', {
     const loan = expenses.find((e) => /הלווא/.test(e.name));
     if (!loan) return;
     const left = Number(loan.left_after_current) + 1, l0 = Number(p.loan_start), l = Number(p.loan_principal);
-    add('הלוואת הרכב', addMonths(p.first_charge, left - 1), Math.max(0, l0 - l), l0);
+    add('יתרת הלוואה', addMonths(p.first_charge, left - 1), Math.max(0, l0 - l), l0, l);
     if (p.loan_fund == null) return;
     const fund = Number(p.loan_fund) || 0, per = Number(p.loan_fund_monthly) || 0, from = String(p.loan_fund_from || ''), amort = l / left;
     let f = fund, when = null;
