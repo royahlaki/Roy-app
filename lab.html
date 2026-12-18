@@ -89,6 +89,27 @@ h1{margin:0;font-size:24px;font-weight:800;color:#fff;text-shadow:0 0 18px #8f6b
 .ghost.warn{border-color:#ff5c7a;color:#ff5c7a}
 .old{white-space:pre-wrap;font-size:13px;color:#bdb4e8;line-height:1.55;margin-top:8px}
 .peak .qq{margin-top:10px;font-size:13.5px;color:#e2d4ff}
+.hero{margin:10px 0 16px}
+.hero .r{display:flex;align-items:center;gap:10px}
+.hero .tk{font-size:34px;letter-spacing:.3px}
+.hero .pill{margin-inline-start:auto}
+.hero .nmi{display:block;width:100%;background:none;border:0;border-bottom:1px solid transparent;color:#a99fd6;font-size:15px;padding:2px 0;margin-top:2px}
+.hero .nmi:focus{border-bottom-color:#ffffff30;box-shadow:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;margin:0 0 14px}
+.kpi{background:#ffffff08;border:.5px solid #ffffff14;border-radius:14px;padding:9px 10px}
+.kpi>span{display:block;font-size:11.5px;color:#a99fd6}
+.kpi b{display:block;font-size:16px;color:#fff;font-weight:700;margin-top:3px;direction:ltr;text-align:right;white-space:nowrap}
+.kpi small{display:block;font-size:11.5px;margin-top:1px;direction:ltr;text-align:right}
+.kpis.none{display:block;font-size:12.5px;color:#8f87b8;margin:0 0 14px}
+.tsel{-webkit-appearance:none;appearance:none;background:#ffffff0d;border:.5px solid #ffffff22;color:#cdb6ff;border-radius:99px;padding:4px 12px;font-size:12.5px;font-family:inherit}
+.tsel.need{border-color:#ffe14d77;color:#ffe9a0}
+.foot{margin:18px 0 6px}
+.acts{display:flex;background:#ffffff08;border:.5px solid #ffffff14;border-radius:14px;overflow:hidden}
+.acts button{flex:1;background:none;border:0;border-inline-start:.5px solid #ffffff14;padding:12px 6px;font-size:14px;color:#d7d0ff}
+.acts button:first-child{border-inline-start:0}
+.acts button.cut{color:#ff9f43}.acts button.del{color:#ff5c7a}
+.acts button.confirm{background:#ff9f4322;color:#ff9f43}
+.last{text-align:center;font-size:12px;color:#8f87b8;margin-top:8px}
 </style><link rel="stylesheet" href="apple.css?v=1">
 </head><body data-tab="lab"><div id="app"><div class="empty">טוען…</div></div>
 <script src="js/core.js?v=15"></script>
@@ -217,9 +238,9 @@ function migrate(old) {
 function fmtPrice(p) {
   if (!p || p.price == null) return '';
   var v = Number(p.price);
-  if (p.cur === 'ILA') return '₪' + (v / 100).toFixed(2);
-  if (p.cur === 'ILS') return '₪' + v.toFixed(2);
-  return '$' + v.toFixed(2);
+  if (p.cur === 'ILA') v = v / 100;
+  var t = v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2);
+  return (p.cur === 'ILA' || p.cur === 'ILS' ? '₪' : '$') + t;
 }
 function card(s) {
   var c = counts(s), st = stOf(s), sn = staleN(s);
@@ -241,18 +262,21 @@ function vHome() {
   h += '<div class="hint">כל מחקר: שער כניסה, ושבע שאלות ליבה. ירוק תקין, צהוב לבדוק, אדום פוסל. לחיצה על שאלה פותחת את המדדים שלה, לפי סוג המניה.</div>';
   return h;
 }
+function dmyS(x) { if (!x) return ''; var p = String(x).split('-'); return +p[2] + '.' + (+p[1]) + '.' + String(p[0]).slice(-2); }
 function strip(s) {
-  var tk = String(s.tk).toUpperCase(), p = PR[tk], h = HOLD[tk], parts = [];
+  var tk = String(s.tk).toUpperCase(), p = PR[tk], h = HOLD[tk], t = [];
+  var kp = function (lab, val, sub) { t.push('<div class="kpi"><span>' + lab + '</span><b>' + val + '</b>' + (sub || '') + '</div>'); };
   if (p && p.price != null) {
     var ch = p.change != null && p.price ? (p.change / (p.price - p.change) * 100) : null;
-    parts.push('מחיר <b>' + fmtPrice(p) + '</b>' + (ch != null ? ' <span class="n2 ' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%</span>' : ''));
-  } else parts.push('המחיר לא במעקב בגיליון');
-  if (h) {
-    if (TOTAL) parts.push('<b>' + r1(h.value_ils / TOTAL * 100) + '%</b> מהתיק');
-    if (h.pnl_pct != null) parts.push('מהקנייה <b class="n2 ' + (h.pnl_pct >= 0 ? 'up' : 'dn') + '">' + (h.pnl_pct >= 0 ? '+' : '') + r1(h.pnl_pct) + '%</b>');
-    if (h.next_report_date) parts.push('דוח הבא <b>' + dmy(h.next_report_date) + '</b>');
+    kp('מחיר', fmtPrice(p), ch != null ? '<small class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%</small>' : '');
   }
-  return '<div class="strip">' + parts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>';
+  if (h) {
+    if (h.pnl_pct != null) kp('מהקנייה', '<span class="' + (h.pnl_pct >= 0 ? 'up' : 'dn') + '">' + (h.pnl_pct >= 0 ? '+' : '') + r1(h.pnl_pct) + '%</span>');
+    if (TOTAL) kp('מהתיק', r1(h.value_ils / TOTAL * 100) + '%');
+    if (h.next_report_date) kp('דוח הבא', dmyS(h.next_report_date));
+  }
+  if (!t.length) return '<div class="kpis none">המחיר לא במעקב בגיליון</div>';
+  return '<div class="kpis">' + t.join('') + '</div>';
 }
 function peakInfo(s) {
   var tk = String(s.tk).toUpperCase(), h = HOLD[tk], pk = PEAKS[tk];
@@ -294,17 +318,18 @@ function vMetric(s, k) {
   return h;
 }
 function vCore(s) {
-  var ml = mList(s), h = '<div class="panel"><div class="ph"><h3>ליבה</h3><span class="c">' + counts(s).done + ' מתוך 7</span></div>';
+  var ml = mList(s), h = '<div class="panel"><div class="ph"><h3>ליבה <span class="c">' + counts(s).done + '/7</span></h3>' +
+    '<select class="tsel' + (s.type ? '' : ' need') + '" data-type="1"><option value="">סוג מניה</option>' + Object.keys(TYPES).map(function (t) { return '<option value="' + t + '"' + (s.type === t ? ' selected' : '') + '>' + TYPES[t].n + '</option>'; }).join('') + '</select></div>';
   CORE.forEach(function (c) {
     var k = c[0], x = s.core[k] || {}, on = UI.core === s.id + ':' + k, ms = ml[k];
     var nStale = ms.filter(function (m) { var v = mVal(s, m); return filled(v.v) && !v.na && days(v.dt) > STALE; }).length;
     h += '<div class="cq" data-act="core" data-k="' + k + '"><span class="d ' + (x.f || '') + '"></span><span class="t">' + c[1] + '</span><span class="a' + (filled(x.a) ? '' : ' miss2') + '">' + (filled(x.a) ? esc(x.a) : 'עוד לא נענה') + '</span>' +
-      (x.f === 'r' && k === 'risk' ? '<span class="tag red">פוסל</span>' : '') + (nStale ? '<span class="tag yel">לרענן</span>' : '') + '<span class="car">' + (on ? '▾' : (ms.length ? ms.length + ' ◂' : '◂')) + '</span></div>';
+      (x.f === 'r' && k === 'risk' ? '<span class="tag red">פוסל</span>' : '') + (nStale ? '<span class="tag yel">לרענן</span>' : '') + '<span class="car">' + (on ? '▾' : '◂') + '</span></div>';
     if (on) {
       h += '<div class="open"><div class="q">' + c[2] + '</div><input class="ans" data-c="' + k + '" value="' + esc(x.a) + '" placeholder="תשובה במשפט אחד">' +
         '<div class="fl">' + ['g', 'y', 'r'].map(function (f) { return '<button class="' + f + (x.f === f ? ' on' : '') + '" data-act="cf" data-k="' + k + '" data-v="' + f + '"><span class="d ' + f + '"></span>' + { g: 'תקין', y: 'לבדוק', r: 'פוסל' }[f] + '</button>'; }).join('') + '</div>';
       if (ms.length) h += '<div class="ms">' + ms.map(function (m) { return vMetric(s, m); }).join('') + '</div>';
-      else if (!s.type && (k === 'res' || k === 'prof')) h += '<div class="miss">בחר סוג מניה למעלה, והמדדים שלה יופיעו כאן.</div>';
+      else if (!s.type && (k === 'res' || k === 'prof')) h += '<div class="miss">בחר סוג מניה בראש הליבה, והמדדים שלה יופיעו כאן.</div>';
       h += '</div>';
     }
   });
@@ -313,32 +338,34 @@ function vCore(s) {
 function vStock(s) {
   var st = stOf(s), rd = reds(s), pk = peakInfo(s);
   var h = '<header class="top"><button class="back" data-act="home">→ כל המחקרים</button><span class="st" id="st">' + esc(status) + '</span></header>';
-  h += '<div class="sh ch"><span class="tk">' + esc(s.tk) + '</span><input class="nmi" data-nm="1" value="' + esc(s.nm) + '" placeholder="שם החברה" style="background:none;border:0;border-bottom:1px dashed #ffffff30;color:#bdb4e8;font-size:15px;padding:2px 0;min-width:0;flex:1"><span class="pill s-' + st + '">' + ST[st] + '</span></div>';
+  h += '<div class="hero"><div class="r"><span class="tk">' + esc(s.tk) + '</span><span class="pill s-' + st + '">' + ST[st] + '</span></div>' +
+    '<input class="nmi" data-nm="1" value="' + esc(s.nm) + '" placeholder="שם החברה"></div>';
   h += strip(s);
-  h += '<div class="types' + (s.type ? '' : ' need') + '">' + Object.keys(TYPES).map(function (t) { return '<button class="' + (s.type === t ? 'on' : '') + '" data-act="type" data-v="' + t + '">' + TYPES[t].n + '</button>'; }).join('') + '</div>';
-  /* status */
-  h += '<div class="panel">';
-  if (rd.length) h += '<div class="banner red" style="margin:0 0 8px">פוסל: ' + rd.map(function (c) { return c[1] + (filled((s.core[c[0]] || {}).a) ? ', ' + esc(s.core[c[0]].a) : ''); }).join(' · ') + '. פוסל אחד גובר על כל הירוקים.</div>';
-  if (pk) h += '<div class="banner yel peak" style="margin:0 0 8px"><b>ירדה ' + r1(pk.drop) + '% מהשיא.</b> לבדוק: תיקון או שינוי מגמה?' +
+  /* status: only when there is something to show or decide */
+  var b = '';
+  if (rd.length) b += '<div class="banner red" style="margin:0 0 8px">פוסל: ' + rd.map(function (c) { return c[1] + (filled((s.core[c[0]] || {}).a) ? ', ' + esc(s.core[c[0]].a) : ''); }).join(' · ') + '. פוסל אחד גובר על כל הירוקים.</div>';
+  if (pk) b += '<div class="banner yel peak" style="margin:0 0 8px"><b>ירדה ' + r1(pk.drop) + '% מהשיא.</b> לבדוק: תיקון או שינוי מגמה?' +
     '<div class="qq">1. השוק או המניה? האם כל הסקטור ירד, או רק היא.</div><div class="qq">2. העסק השתנה? דוח חלש או תחזית שירדה. לעבור על שאלות הליבה.</div><div class="qq">3. התזה עדיין עומדת? אם כן, תיקון. אם לא, מממשים רווח.</div>' +
     '<div class="seg2" style="margin-top:10px"><button data-act="peak" data-v="hold">תיקון, מחזיקים</button><button data-act="peak" data-v="sell">שינוי מגמה, מממשים</button></div></div>';
   if (st === 'held') {
-    h += '<div class="banner vio" style="margin:0">המניה בתיק. ירידה של 8% משער הקנייה: התראה לחתוך. 10%: קו אדום.</div>';
-    if (!s.logged && s.status === 'pass') h += '<div class="seg2" style="margin-top:8px"><button data-act="log">לרשום את הקנייה ביומן ההחלטות</button></div>';
-    h += '<div class="seg2" style="margin-top:8px"><button data-act="st" data-v="cut"' + (pendCut === s.id ? ' class="confirm"' : '') + '>' + (pendCut === s.id ? 'לאשר חיתוך? הקש שוב' : 'חתכתי: להעביר ל"מחכה לכניסה"') + '</button></div>';
+    if (!s.logged && s.status === 'pass') b += '<div class="seg2"><button data-act="log">לרשום את הקנייה ביומן ההחלטות</button></div>';
   } else {
-    h += '<div class="stats">' + ['check', 'pass', 'fail', 'cut'].map(function (k) {
+    b += '<div class="stats" style="margin-top:0">' + ['check', 'pass', 'fail', 'cut'].map(function (k) {
       var lock = k === 'pass' && !canPass(s);
       return '<button class="s-' + k + (s.status === k ? ' on' : '') + (k === 'cut' && pendCut === s.id ? ' confirm' : '') + (lock ? ' lock' : '') + '" data-act="st" data-v="' + k + '">' + (lock ? '🔒 ' : '') + (k === 'cut' ? (pendCut === s.id ? 'לאשר? הקש שוב' : 'נחתכה') : ST[k]) + '</button>';
     }).join('') + '</div>';
-    if (gateMsg) h += '<div class="miss">' + esc(gateMsg) + '</div>';
-    if (s.status === 'pass') h += '<div class="seg2" style="margin-top:8px"><button data-act="log">' + (s.logged ? 'נרשם ביומן ✓ ' + dmy(s.logged) : 'קניתי: לרשום ביומן ההחלטות') + '</button></div>';
-    if (s.status === 'cut') h += '<div class="banner grn">המניה במעקב במחשבון מחיר הכניסה. כשהמחיר יגיע לאזור הקנייה, תופיע התראה בדף הבית.</div>';
+    if (gateMsg) b += '<div class="miss">' + esc(gateMsg) + '</div>';
+    if (s.status === 'pass') b += '<div class="seg2" style="margin-top:8px"><button data-act="log">' + (s.logged ? 'נרשם ביומן ✓ ' + dmy(s.logged) : 'קניתי: לרשום ביומן ההחלטות') + '</button></div>';
+    if (s.status === 'cut') b += '<div class="banner grn">במעקב במחשבון מחיר הכניסה. כשהמחיר יגיע לאזור הקנייה, תופיע התראה בדף הבית.</div>';
   }
-  h += '</div>';
+  if (b) h += '<div class="panel">' + b + '</div>';
   h += vGate(s) + vCore(s);
   if (s.old) h += '<div class="panel"><div class="ph" data-act="old"><h3>מהמחקר הקודם</h3><span class="c">' + (UI.old ? '▾' : '◂') + '</span></div>' + (UI.old ? '<div class="old">' + esc(s.old) + '</div><div class="tools"><button class="ghost" data-act="delold">' + (pendDel === 'old' ? 'למחוק את ההערה? הקש שוב' : 'סיימתי להעתיק, למחוק') + '</button></div>' : '') + '</div>';
-  h += '<div class="tools"><button class="ghost" data-act="rev">בדקתי היום' + (s.rev ? ' (אחרון ' + dmy(s.rev) + ')' : '') + '</button><button class="ghost warn" data-act="dels">' + (pendDel === s.id ? 'למחוק את המחקר? הקש שוב' : 'מחק מחקר') + '</button></div>';
+  /* actions, quiet at the bottom */
+  h += '<div class="foot"><div class="acts"><button data-act="rev">✓ בדקתי היום</button>' +
+    (st === 'held' ? '<button class="cut' + (pendCut === s.id ? ' confirm' : '') + '" data-act="st" data-v="cut">' + (pendCut === s.id ? 'לאשר? הקש שוב' : 'חתכתי') + '</button>' : '') +
+    '<button class="del" data-act="dels">' + (pendDel === s.id ? 'למחוק? הקש שוב' : 'מחק מחקר') + '</button></div>' +
+    (s.rev ? '<div class="last">נבדק לאחרונה ' + dmy(s.rev) + '</div>' : '') + '</div>';
   return h;
 }
 function render() {
@@ -369,7 +396,7 @@ function ensureEntry(tk) {
   try { localStorage.setItem('roy-entry', JSON.stringify(E)); } catch (e) {}
 }
 app.addEventListener('click', function (e) {
-  if (e.target.matches('input,textarea')) return;
+  if (e.target.matches('input,textarea,select')) return;
   var b = e.target.closest('[data-act]'); if (!b) return;
   var a = b.dataset.act, k = b.dataset.k, v = b.dataset.v, s = stock();
   if (a !== 'dels' && a !== 'delold') pendDel = null;
@@ -429,7 +456,9 @@ app.addEventListener('input', function (e) {
   else return;
   s.u = Date.now(); save();
 });
-app.addEventListener('change', function (e) { if (e.target.dataset.g || e.target.dataset.c || e.target.dataset.m) setTimeout(redraw, 0); });
+app.addEventListener('change', function (e) {
+  if (e.target.dataset.type) { var s0 = stock(); if (s0) { s0.type = e.target.value; s0.u = Date.now(); save(); redraw(); } return; }
+  if (e.target.dataset.g || e.target.dataset.c || e.target.dataset.m) setTimeout(redraw, 0); });
 app.addEventListener('submit', function (e) {
   e.preventDefault(); var tk = e.target.tk.value.trim().toUpperCase(); if (!tk) return; PRE = '';
   var ex = S.stocks.filter(function (x) { return String(x.tk).toUpperCase() === tk; })[0];
