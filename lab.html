@@ -298,7 +298,7 @@ function vGate(s) {
       '<label>סכום הקנייה (₪)<input data-g="money" inputmode="numeric" value="' + esc(g.money) + '" placeholder="למשל 8000"></label></div>' +
       '<label>מקור הכסף<input data-g="from" value="' + esc(g.from) + '" placeholder="מזומן בתיק, או מכירה של..."></label>' +
       '<label>מתאם לתיק</label><div class="seg2"><button class="' + (g.corr === 'spread' ? 'on' : '') + '" data-act="corr" data-v="spread">מפזרת סיכון</button><button class="' + (g.corr === 'adds' ? 'on' : '') + '" data-act="corr" data-v="adds">מוסיפה לאותו סיכון</button></div>' +
-      (TOTAL ? '<div class="miss" style="color:#8f87b8">הגדולות בתיק: ' + esc(topLine(s.tk)) + '. מזומן ' + r1((Number(ACC.cash_ils) || 0) / TOTAL * 100) + '%.</div>' : '') + '</div>';
+      '</div>';
   }
   return h + '</div>';
 }
