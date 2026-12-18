@@ -267,8 +267,7 @@ function strip(s) {
   var tk = String(s.tk).toUpperCase(), p = PR[tk], h = HOLD[tk], t = [];
   var kp = function (lab, val, sub) { t.push('<div class="kpi"><span>' + lab + '</span><b>' + val + '</b>' + (sub || '') + '</div>'); };
   if (p && p.price != null) {
-    var ch = p.change != null && p.price ? (p.change / (p.price - p.change) * 100) : null;
-    kp('מחיר', fmtPrice(p), ch != null ? '<small class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%</small>' : '');
+    kp('מחיר', fmtPrice(p));
   }
   if (h) {
     if (h.pnl_pct != null) kp('מהקנייה', '<span class="' + (h.pnl_pct >= 0 ? 'up' : 'dn') + '">' + (h.pnl_pct >= 0 ? '+' : '') + r1(h.pnl_pct) + '%</span>');
