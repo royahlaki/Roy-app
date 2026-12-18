@@ -116,7 +116,7 @@ h1{margin:0;font-size:24px;font-weight:800;color:#fff;text-shadow:0 0 18px #8f6b
 <script>
 (function () {
 var LK = 'srl-data-v1', UK = 'srl-ui-v2', PK = 'roy-peaks';
-var MAXCAP = 12, MINCASH = 25, STALE = 90;
+var MAXCAP = 15, MINCASH = 25, STALE = 90;
 var CORE = [
   ['biz', 'העסק', 'מה החברה מוכרת, ולמי?'],
   ['grow', 'צמיחה', 'האם ההכנסות והרווח גדלו בשנים האחרונות?'],
@@ -191,18 +191,18 @@ function staleN(s) { var n = 0; Object.keys(s.m).forEach(function (k) { var m = 
 function gateMiss(s) { var g = s.gate; return GATE.filter(function (k) { return !filled(g[k]); }); }
 function gateWarn(s) {
   var g = s.gate, w = [], cap = num(g.cap), money = num(g.money);
-  if (cap != null && cap > MAXCAP) w.push('תקרה של ' + cap + '% גבוהה מהתקרה הכי גבוהה בתיק היום (' + MAXCAP + '%).');
+  if (cap != null && cap > MAXCAP) w.push('תקרה של ' + cap + '% מעל הגג שקבעת למניה (' + MAXCAP + '%).');
   if (money != null && TOTAL) {
     var cash = Number(ACC.cash_ils) || 0, after = (cash - money) / TOTAL * 100;
     if (after < MINCASH) w.push('הקנייה מורידה את המזומן בתיק ל ' + r1(after) + '%, מתחת למינימום ' + MINCASH + '%.');
     if (cap != null && money > TOTAL * cap / 100 * 1.02) w.push('הסכום גבוה מהתקרה שקבעת: ' + cap + '% מהתיק הם כ ₪' + Math.round(TOTAL * cap / 100).toLocaleString() + '.');
   }
-  if (g.corr === 'adds') w.push('המניה מוסיפה לאותו סיכון שכבר יש בתיק' + (topLine() ? ' (' + topLine() + ')' : '') + '.');
   return w;
 }
-function topLine() {
+function topLine(ex) {
   if (!TOTAL) return '';
-  return Object.keys(HOLD).map(function (k) { return HOLD[k]; }).filter(function (h) { return Number(h.value_ils) > 0; })
+  ex = String(ex || '').toUpperCase();
+  return Object.keys(HOLD).filter(function (k) { return k !== ex; }).map(function (k) { return HOLD[k]; }).filter(function (h) { return Number(h.value_ils) > 0; })
     .sort(function (a, b) { return b.value_ils - a.value_ils; }).slice(0, 3)
     .map(function (h) { return h.name + ' ' + r1(h.value_ils / TOTAL * 100) + '%'; }).join(', ');
 }
@@ -297,7 +297,7 @@ function vGate(s) {
       '<label>סכום הקנייה (₪)<input data-g="money" inputmode="numeric" value="' + esc(g.money) + '" placeholder="למשל 8000"></label></div>' +
       '<label>מקור הכסף<input data-g="from" value="' + esc(g.from) + '" placeholder="מזומן בתיק, או מכירה של..."></label>' +
       '<label>מתאם לתיק</label><div class="seg2"><button class="' + (g.corr === 'spread' ? 'on' : '') + '" data-act="corr" data-v="spread">מפזרת סיכון</button><button class="' + (g.corr === 'adds' ? 'on' : '') + '" data-act="corr" data-v="adds">מוסיפה לאותו סיכון</button></div>' +
-      (TOTAL ? '<div class="miss" style="color:#a99fd6">בתיק היום: ' + esc(topLine()) + '. מזומן ' + r1((Number(ACC.cash_ils) || 0) / TOTAL * 100) + '%.</div>' : '') + '</div>';
+      (TOTAL ? '<div class="miss" style="color:#8f87b8">הגדולות בתיק: ' + esc(topLine(s.tk)) + '. מזומן ' + r1((Number(ACC.cash_ils) || 0) / TOTAL * 100) + '%.</div>' : '') + '</div>';
   }
   return h + '</div>';
 }
