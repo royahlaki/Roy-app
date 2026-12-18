@@ -188,7 +188,8 @@ function counts(s) {
   r.pct = Math.round(r.done / CORE.length * 100); return r;
 }
 function staleN(s) { var n = 0; Object.keys(s.m).forEach(function (k) { var m = s.m[k]; if (m && !m.na && filled(m.v) && days(m.dt) > STALE) n++; }); return n; }
-function gateMiss(s) { var g = s.gate; return GATE.filter(function (k) { return !filled(g[k]); }); }
+function gKeys(s) { return isHeld(s) ? GATE.filter(function (k) { return k !== 'money'; }) : GATE; }
+function gateMiss(s) { var g = s.gate; return gKeys(s).filter(function (k) { return !filled(g[k]); }); }
 function gateWarn(s) {
   var g = s.gate, w = [], cap = num(g.cap), money = num(g.money);
   if (cap != null && cap > MAXCAP) w.push('תקרה של ' + cap + '% מעל הגג שקבעת למניה (' + MAXCAP + '%).');
@@ -286,17 +287,18 @@ function peakInfo(s) {
   return null;
 }
 function vGate(s) {
-  var g = s.gate, miss = gateMiss(s), warn = gateWarn(s), open = UI.gate[s.id] != null ? UI.gate[s.id] : (!!miss.length && stOf(s) !== 'held'), done = GATE.length - miss.length;
-  var h = '<div class="panel"><div class="ph" data-act="gate"><h3>שער כניסה</h3><span class="c">' + done + ' מתוך ' + GATE.length + ' ' + (open ? '▾' : '◂') + '</span></div>';
-  h += '<div class="prog"><i style="width:' + (done / GATE.length * 100) + '%"></i></div>';
+  var g = s.gate, miss = gateMiss(s), warn = gateWarn(s), open = UI.gate[s.id] != null ? UI.gate[s.id] : (!!miss.length && stOf(s) !== 'held'), held = isHeld(s), done = gKeys(s).length - miss.length;
+  var h = '<div class="panel"><div class="ph" data-act="gate"><h3>שער כניסה</h3><span class="c">' + done + ' מתוך ' + gKeys(s).length + ' ' + (open ? '▾' : '◂') + '</span></div>';
+  h += '<div class="prog"><i style="width:' + (done / gKeys(s).length * 100) + '%"></i></div>';
   warn.forEach(function (x) { h += '<div class="banner red">' + esc(x) + '</div>'; });
   if (open) {
     h += '<div class="f">' +
       '<label>תזה במשפט: למה המניה הזו<textarea data-g="thesis" placeholder="במילים שלי, משפט או שניים">' + esc(g.thesis) + '</textarea></label>' +
       '<label>תנאי יציאה עסקי: מה ישנה את דעתי<textarea data-g="exit" placeholder="לא מחיר. למשל: הצמיחה יורדת מתחת ל 10% שני רבעונים">' + esc(g.exit) + '</textarea></label>' +
+      (held ? '<label>תקרת משקל (% מהתיק)<input data-g="cap" inputmode="decimal" value="' + esc(g.cap) + '" placeholder="למשל 8"></label>' :
       '<div class="two"><label>תקרת משקל (% מהתיק)<input data-g="cap" inputmode="decimal" value="' + esc(g.cap) + '" placeholder="למשל 8"></label>' +
       '<label>סכום הקנייה (₪)<input data-g="money" inputmode="numeric" value="' + esc(g.money) + '" placeholder="למשל 8000"></label></div>' +
-      '<label>מקור הכסף<input data-g="from" value="' + esc(g.from) + '" placeholder="מזומן בתיק, או מכירה של..."></label>' +
+      '<label>מקור הכסף<input data-g="from" value="' + esc(g.from) + '" placeholder="מזומן בתיק, או מכירה של..."></label>') +
       '<label>מתאם לתיק</label><div class="seg2"><button class="' + (g.corr === 'spread' ? 'on' : '') + '" data-act="corr" data-v="spread">מפזרת סיכון</button><button class="' + (g.corr === 'adds' ? 'on' : '') + '" data-act="corr" data-v="adds">מוסיפה לאותו סיכון</button></div>' +
       '</div>';
   }
