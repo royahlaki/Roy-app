@@ -107,12 +107,12 @@
 
 /* Sync with the Google Sheet "מרכז נתונים השקעות" (through its Apps Script web app).
    - Data written to the sheet's _data tab replaces the same part of the bundle (key "d:<path>").
-   - Lists kept on the device (tasks, shopping, habits, lab, watchlist) are mirrored to the sheet
+   - Lists kept on the device (tasks, shopping, habits, lab, watchlist, reading) are mirrored to the sheet
      (key "l:<localStorage key>"), so the iPhone and the Mac see the same lists. Newest wins.
    - Live prices from the sheet's מחירים tab update holdings and the account total.
    The sheet address and token live inside the encrypted bundle (config.sync). */
 (function () {
-  var SYNC_KEYS = ['roy-tasks', 'roy-shop', 'roy-habits', 'srl-data-v1', 'themeWatch', 'roy-entry', 'roy-mine', 'roy-peaks', 'roy-plan'];
+  var SYNC_KEYS = ['roy-tasks', 'roy-shop', 'roy-habits', 'srl-data-v1', 'themeWatch', 'roy-entry', 'roy-mine', 'roy-peaks', 'roy-plan', 'roy-reading'];
   var TS = 'roy-ts:';
   var DATA_PATHS = ['datasets.account', 'datasets.holdings', 'datasets.decisions', 'datasets.plan', 'datasets.research',
     'datasets.scenarios', 'datasets.theses', 'datasets.trades', 'finance.expenses', 'finance.history', 'finance.inputs',

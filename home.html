@@ -70,6 +70,40 @@ ul.al li.more{justify-content:center;color:var(--blu);font-size:13px;font-weight
 .apps .lb{max-width:100%;font-size:11px;font-weight:500;color:#C9D0EA;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .apps .num{font-size:14px;font-weight:700;letter-spacing:-.02em;background:var(--acc);-webkit-background-clip:text;background-clip:text;color:transparent}
 .apps .fold{background:linear-gradient(160deg,rgba(45,212,191,.16),rgba(34,211,238,.05));border-color:rgba(45,212,191,.18)}
+/* reading */
+.rd{padding:14px 14px 10px;--rb:#7DD3FC}
+.rd .top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rd .big{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1;color:#E0F2FE}
+.rd .big small{font-size:12px;font-weight:500;color:var(--mut);letter-spacing:0;margin-right:6px}
+.rd .kp{display:flex;gap:14px;text-align:center}
+.rd .kp div{font-size:17px;font-weight:700;color:var(--rb);line-height:1.1}
+.rd .kp span{display:block;font-size:10.5px;font-weight:500;color:var(--mut);margin-top:3px}
+.rd svg{display:block;width:100%;height:auto;overflow:visible}
+.rd .lg{display:flex;gap:12px;justify-content:center;font-size:10.5px;color:var(--mut);margin:4px 0 6px}
+.rd .lg i{display:inline-block;width:14px;height:0;border-top:1.5px dashed #7DD3FC;vertical-align:middle;margin-left:4px}
+.rd .lg b{display:inline-block;width:9px;height:9px;border-radius:3px;background:#7DD3FC;vertical-align:middle;margin-left:4px}
+.rd h3{font-size:11.5px;font-weight:600;color:var(--mut);margin:10px 2px 2px}
+ul.bk{list-style:none;margin:0;padding:0}
+ul.bk>li{padding:9px 2px;border-top:.5px solid var(--sep)}
+ul.bk>li:first-child{border-top:0}
+ul.bk .row{display:flex;align-items:center;gap:8px;cursor:pointer}
+ul.bk .nm{flex:1;font-size:14px;line-height:1.3;word-break:break-word}
+ul.bk .pc{flex:none;font-size:12px;font-weight:600;color:var(--rb);min-width:34px;text-align:left}
+ul.bk .bar{height:5px;border-radius:99px;background:var(--fill);margin-top:7px;overflow:hidden}
+ul.bk .bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38BDF8,#7DD3FC);transition:width .4s var(--ease)}
+ul.bk .ed{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--mut)}
+ul.bk .ed input{width:62px;height:32px;font:inherit;font-size:16px;text-align:center;border:0;border-radius:9px;background:var(--fill);color:var(--fg);outline:none}
+ul.bk .ed button{height:32px;border:0;border-radius:9px;font:inherit;font-size:12.5px;font-weight:600;padding:0 10px;cursor:pointer}
+ul.bk .ed .ok{background:rgba(125,211,252,.16);color:#BAE6FD}
+ul.bk .ed .fin{background:var(--acc);color:#05261A;margin-right:auto}
+ul.bk .ed .rm{background:none;color:#4A5378;font-size:18px;padding:0 4px}
+ul.bk .dd{flex:none;font-size:11px;color:var(--mut)}
+.rd .add{margin-top:8px}
+.rd .add input:focus{box-shadow:0 0 0 3px rgba(125,211,252,.28)}
+.rd .add button{background:linear-gradient(135deg,#38BDF8,#7DD3FC)}
+ol.past{margin:6px 0 2px;padding:0 2px;columns:2;column-gap:16px;font-size:12px;line-height:1.45;color:#C9D0EA;list-style-position:inside}
+ol.past li{break-inside:avoid;padding:2px 0}
+ol.past li::marker{color:#5F6890;font-size:11px}
 </style>
 </head>
 <body data-tab="home">
@@ -88,6 +122,20 @@ ul.al li.more{justify-content:center;color:var(--blu);font-size:13px;font-weight
     <div class="msg" id="msg">טוען...</div>
     <div class="foot"><button class="tg" id="tg" hidden></button></div>
     <ul class="tl" id="closed" hidden></ul>
+  </section>
+  <h2>קריאה</h2>
+  <section class="rd card" id="rd">
+    <div class="top">
+      <div class="big" id="rd-total">56<small>ספרים מאז ינואר 2024</small></div>
+      <div class="kp"><div><span id="rd-avg">1.6</span><span>ממוצע עבר לחודש</span></div><div><span id="rd-yr">0</span><span id="rd-yrl">השנה</span></div></div>
+    </div>
+    <svg id="rd-ch" viewBox="0 0 320 128" role="img" aria-label="ספרים שסיימתי בכל חודש"></svg>
+    <div class="lg"><span><b></b>ספרים שסיימתי בחודש</span><span><i></i>ממוצע עבר</span></div>
+    <h3>קורא עכשיו</h3>
+    <ul class="bk" id="rd-cur"></ul>
+    <form class="add" id="rd-add"><input id="rd-new" placeholder="התחלתי ספר חדש" autocomplete="off" enterkeyhint="done"><button type="submit" aria-label="הוסף">+</button></form>
+    <div class="foot"><button class="tg" id="rd-tg" type="button"></button></div>
+    <div id="rd-list" hidden></div>
   </section>
   <h2>ReadUp</h2>
   <div class="apps card">
@@ -108,7 +156,7 @@ ul.al li.more{justify-content:center;color:var(--blu);font-size:13px;font-weight
     <a href="https://drive.google.com/drive/folders/16RkMin2mCPJ3xnP5W9EWGUcYknGN4M4Y"><span class="ic fold"><span class="num">99</span></span><span class="lb">ארכיון</span></a>
   </div>
 </div>
-<script src="js/core.js?v=15"></script>
+<script src="js/core.js?v=16"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -272,6 +320,132 @@ ul.al li.more{justify-content:center;color:var(--blu);font-size:13px;font-weight
   }
   build(null);
   if (window.Roy && Roy.data) Roy.data().then(build, function () {});
+})();
+
+/* Reading: past books (no dates) give the baseline average; from Dec 2026 every finished book gets a date.
+   Saved on the device as roy-reading and mirrored to the central sheet. Musar books are not tracked. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'roy-reading', START = '2026-12', PAST_MONTHS = 35; /* Jan 2024 to Nov 2026 */
+  var PAST = ["כוחו של הרגל", "כוחה של שיחה", "היה הגיבור של חייך", "מהרס עצמי לערך עצמי", "המוח הטיפש", "אמוציונלי", "נדל\"ן למתחילים", "בורסה: אופציות מעוף", "האנליסט המתחיל", "המדריך החדש להגדלת הכנסות", "מועדון ה 5 בבוקר", "חמלה, אושו", "הנזיר היהודי", "אמנות ההקשבה לפעימות הלב", "עד מפתח", "תחזיות על", "פופולרי", "גריט", "ההרגלים הנסתרים של הגאונים", "תורת ההונאה", "בזונומיקס", "אבא עשיר אבא עני", "הרגלים אטומיים", "הרגלים קטנטנים", "איך להתעשר", "ככה לא מתנהגים", "דרכו של וורן באפט", "בורסה: המדריך לקבלת תוצאות החל מ 1000 ש\"ח", "מיינדפולנס בחיי היומיום", "בחסדך בטחתי", "יגל ליבי בישועתך", "בגן האמונה המבואר", "לא ביקשתי לבוא לעולם", "תורת המשחקים", "סודות של מיליונרים", "מדריך רפואות הרמב\"ם", "4 שעות עבודה בשבוע", "המיליונר מהדלת ממול", "4000 שבועות", "אמנות המלחמה", "מוקף באידיוטים", "עושר שלא קונים בכסף", "בורסה: דה סיסטם", "לחשוב כמו נזיר", "מיינדפולנס: להיות כאן ועכשיו", "איך הכסף עובד עלינו", "להתחיל עם למה", "הפסיכולוגיה של הכסף", "האלכימאי", "הסוד", "דרך האמן", "עשירים חכמים מאושרים", "לחתוך בזמן", "הערות שוליים מן ההיסטוריה", "אמנות החשיבה הצלולה", "חוק ה 5 שניות"];
+  var R = null, open = null, showList = false;
+  var seed = function () { return { v: 1, past: PAST.slice(), cur: [
+    { id: 'b1', t: 'הברבור השחור', p: 0, n: 0, s: '2026-12-18' },
+    { id: 'b2', t: 'הסטארטאפ הרזה', p: 0, n: 0, s: '2026-12-18' },
+    { id: 'b3', t: 'סודות ההצלחה (נפוליאון היל)', p: 0, n: 0, s: '2026-12-18' }], done: [] }; };
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} };
+  var ym = function (d) { return d.slice(0, 7); };
+  var today = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var MN = ['ינו', 'פבר', 'מרץ', 'אפר', 'מאי', 'יוני', 'יולי', 'אוג', 'ספט', 'אוק', 'נוב', 'דצמ'];
+  var avg = function () { return R.past.length / PAST_MONTHS; };
+  var fmt = function (x) { return (Math.round(x * 10) / 10).toString(); };
+
+  function chart() {
+    var sv = $('rd-ch'), ns = 'http://www.w3.org/2000/svg';
+    var el = function (n, a, txt) { var e = document.createElementNS(ns, n); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; sv.appendChild(e); return e; };
+    sv.replaceChildren();
+    /* months from Dec 2026 to now, at least 6 shown, at most the last 12 */
+    var now = new Date(), ms = [], y = 2026, m = 11;
+    while (y < now.getFullYear() || (y === now.getFullYear() && m <= now.getMonth()) || ms.length < 6) {
+      ms.push({ k: y + '-' + String(m + 1).padStart(2, '0'), l: MN[m], y: y, n: 0 });
+      if (++m > 11) { m = 0; y++; }
+    }
+    ms = ms.slice(-12);
+    R.done.forEach(function (b) { ms.forEach(function (x) { if (x.k === ym(b.d)) x.n++; }); });
+    var a = avg(), top = Math.max(4, Math.ceil(Math.max.apply(null, ms.map(function (x) { return x.n; }).concat([a])) + .5));
+    var W = 320, H = 128, B = 104, T = 14, L = 4, gap = 6;
+    var pastW = 46, x0 = W - L - pastW; /* RTL: the past sits on the right, months run leftwards */
+    var slot = (x0 - 10 - L) / ms.length, bw = Math.min(22, slot - gap);
+    var yv = function (v) { return B - (B - T) * v / top; };
+    for (var g = 1; g <= top; g++) if (g % (top > 6 ? 2 : 1) === 0) el('line', { x1: L, x2: W - L, y1: yv(g), y2: yv(g), stroke: 'rgba(255,255,255,.05)' });
+    el('line', { x1: L, x2: W - L, y1: B, y2: B, stroke: 'rgba(255,255,255,.12)' });
+    /* past block */
+    el('rect', { x: x0, y: yv(a), width: pastW, height: B - yv(a), rx: 5, fill: 'rgba(125,211,252,.16)', stroke: 'rgba(125,211,252,.35)', 'stroke-dasharray': '3 3' });
+    el('text', { x: x0 + pastW / 2, y: yv(a) - 4, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#BAE6FD' }, fmt(a));
+    el('text', { x: x0 + pastW / 2, y: B + 13, 'text-anchor': 'middle', 'font-size': 9, fill: '#8A93B5' }, '2024 עד 26');
+    /* average line */
+    el('line', { x1: L, x2: x0 - 4, y1: yv(a), y2: yv(a), stroke: '#7DD3FC', 'stroke-width': 1.2, 'stroke-dasharray': '4 4', opacity: .8 });
+    var cm = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    ms.forEach(function (x, i) {
+      var cx = x0 - 10 - (i + .5) * slot, h = B - yv(x.n);
+      if (x.n) {
+        el('rect', { x: cx - bw / 2, y: yv(x.n), width: bw, height: h, rx: 4, fill: x.n >= a ? '#7DD3FC' : 'rgba(125,211,252,.55)' });
+        el('text', { x: cx, y: yv(x.n) - 4, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#E0F2FE' }, x.n);
+      } else el('rect', { x: cx - bw / 2, y: B - 2, width: bw, height: 2, rx: 1, fill: 'rgba(255,255,255,.1)' });
+      el('text', { x: cx, y: B + 13, 'text-anchor': 'middle', 'font-size': 9, fill: x.k === cm ? '#BAE6FD' : '#5F6890', 'font-weight': x.k === cm ? 700 : 400 }, x.l);
+    });
+  }
+
+  function curItem(b) {
+    var li = document.createElement('li'), pc = b.n ? Math.min(100, Math.round(b.p / b.n * 100)) : 0;
+    var row = document.createElement('div'); row.className = 'row';
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = b.t;
+    var p = document.createElement('span'); p.className = 'pc'; p.textContent = b.n ? pc + '%' : 'עדכן';
+    row.append(nm, p); li.appendChild(row);
+    var bar = document.createElement('div'); bar.className = 'bar'; var f = document.createElement('span'); f.style.width = pc + '%'; bar.appendChild(f); li.appendChild(bar);
+    row.addEventListener('click', function () { open = open === b.id ? null : b.id; render(); });
+    if (open === b.id) {
+      var ed = document.createElement('div'); ed.className = 'ed';
+      var ip = document.createElement('input'); ip.type = 'number'; ip.inputMode = 'numeric'; ip.placeholder = 'עמוד'; ip.value = b.p || '';
+      var tn = document.createElement('input'); tn.type = 'number'; tn.inputMode = 'numeric'; tn.placeholder = 'סה"כ'; tn.value = b.n || '';
+      var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'ok'; ok.textContent = 'שמור';
+      var fin = document.createElement('button'); fin.type = 'button'; fin.className = 'fin'; fin.textContent = 'סיימתי';
+      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '×'; rm.title = 'הסר';
+      var sp = document.createElement('span'); sp.textContent = 'מתוך';
+      ok.addEventListener('click', function () { b.p = Math.max(0, Number(ip.value) || 0); b.n = Math.max(0, Number(tn.value) || 0); open = null; save(); render(); });
+      fin.addEventListener('click', function () { R.cur = R.cur.filter(function (x) { return x !== b; }); R.done.push({ id: b.id, t: b.t, d: today() }); open = null; save(); render(); });
+      rm.addEventListener('click', function () { if (!confirm('להסיר את "' + b.t + '" מהרשימה?')) return; R.cur = R.cur.filter(function (x) { return x !== b; }); open = null; save(); render(); });
+      ed.append(ip, sp, tn, ok, fin, rm); li.appendChild(ed);
+    }
+    return li;
+  }
+
+  function list() {
+    var box = $('rd-list'); box.replaceChildren();
+    if (R.done.length) {
+      var h = document.createElement('h3'); h.textContent = 'סיימתי מאז דצמבר 2026'; box.appendChild(h);
+      var ul = document.createElement('ul'); ul.className = 'bk';
+      R.done.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).forEach(function (b) {
+        var li = document.createElement('li'), r = document.createElement('div'); r.className = 'row';
+        var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = b.t;
+        var d = document.createElement('span'); d.className = 'dd'; d.textContent = b.d.slice(8, 10) + '.' + b.d.slice(5, 7) + '.' + b.d.slice(2, 4);
+        r.append(nm, d); li.appendChild(r); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    var h2 = document.createElement('h3'); h2.textContent = 'ינואר 2024 עד נובמבר 2026 (' + R.past.length + ')'; box.appendChild(h2);
+    var ol = document.createElement('ol'); ol.className = 'past';
+    R.past.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+    box.appendChild(ol);
+  }
+
+  function render() {
+    if (!R) return;
+    var y = String(new Date().getFullYear()), yr = R.done.filter(function (b) { return b.d.slice(0, 4) === y; }).length;
+    $('rd-total').firstChild.nodeValue = R.past.length + R.done.length;
+    $('rd-avg').textContent = fmt(avg());
+    $('rd-yr').textContent = yr; $('rd-yrl').textContent = 'ב ' + y;
+    $('rd-cur').replaceChildren.apply($('rd-cur'), R.cur.map(curItem));
+    if (!R.cur.length) { var e = document.createElement('li'); e.className = 'nm'; e.style.color = 'var(--mut)'; e.style.fontSize = '13px'; e.textContent = 'אין ספר פתוח.'; $('rd-cur').appendChild(e); }
+    $('rd-tg').textContent = showList ? 'הסתר רשימה' : 'כל הספרים (' + (R.past.length + R.done.length) + ')';
+    $('rd-list').hidden = !showList; if (showList) list();
+    chart();
+  }
+
+  $('rd-tg').addEventListener('click', function () { showList = !showList; render(); });
+  $('rd-add').addEventListener('submit', function (e) {
+    e.preventDefault(); var v = $('rd-new').value.trim(); if (!v || !R) return;
+    $('rd-new').value = ''; var id = 'b' + Date.now();
+    R.cur.push({ id: id, t: v, p: 0, n: 0, s: today() }); open = id; save(); render();
+  });
+  var load = function () { try { var x = JSON.parse(localStorage.getItem(KEY) || 'null'); return x && x.v ? x : null; } catch (e) { return null; } };
+  /* Show right away from the device copy (or the starting list); after the sheet sync, take its copy. */
+  R = load() || seed(); render();
+  if (window.Roy && Roy.data) Roy.data().then(function (data) {
+    var x = load();
+    if (x) R = x; else if (data && data._live) save(); /* first run: put the starting list in the sheet */
+    render();
+  }, function () {});
 })();
 </script>
 </body>
