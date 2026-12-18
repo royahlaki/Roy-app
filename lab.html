@@ -197,6 +197,7 @@ function gateWarn(s) {
     if (after < MINCASH) w.push('הקנייה מורידה את המזומן בתיק ל ' + r1(after) + '%, מתחת למינימום ' + MINCASH + '%.');
     if (cap != null && money > TOTAL * cap / 100 * 1.02) w.push('הסכום גבוה מהתקרה שקבעת: ' + cap + '% מהתיק הם כ ₪' + Math.round(TOTAL * cap / 100).toLocaleString() + '.');
   }
+  if (g.corr === 'adds') w.push('מוסיפה לאותו סיכון שכבר יש בתיק.');
   return w;
 }
 function topLine(ex) {
